@@ -430,3 +430,36 @@ function drawQuizQuestions(typeId, count) {
   }
   return pool.slice(0, Math.min(count, pool.length));
 }
+
+/**
+ * 为真实大模型（DeepSeek）检索最相关的本地考公知识库片段作为 RAG 上下文
+ */
+function retrieveRagContext(query, subject) {
+  const normalized = query.trim().toLowerCase();
+  const scored = RAG_QA_DATA.map((item) => {
+    let score = 0;
+    if (subject !== "全部" && item.subject === subject) score += 2;
+    for (const kw of item.keywords) {
+      if (normalized.includes(kw.toLowerCase())) score += 3;
+    }
+    return { item, score };
+  }).sort((a, b) => b.score - a.score);
+
+  const topItems = scored.filter((s) => s.score > 0).slice(0, 2).map((s) => s.item);
+  if (topItems.length === 0) {
+    topItems.push(RAG_QA_DATA[0], RAG_QA_DATA[1]);
+  }
+
+  const citations = [];
+  const contextBlocks = [];
+  topItems.forEach((item) => {
+    item.citations.forEach((c) => {
+      if (citations.length < 3) {
+        citations.push(c);
+        contextBlocks.push(`【${c.title}（${c.category}）】${c.excerpt}`);
+      }
+    });
+  });
+
+  return { citations, contextText: contextBlocks.join("\n") };
+}

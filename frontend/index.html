@@ -27,17 +27,26 @@
             <div class="app-logo">考</div>
             <div>
               <h1 class="app-title">公考智囊 AI</h1>
-              <p class="app-subtitle">
-                <span class="dot-online"></span>RAG 知识库已就绪 · 2026国省考
+              <p class="app-subtitle" id="app-subtitle">
+                <span class="dot-online"></span>模拟 RAG 模式 · 可配置 DeepSeek
               </p>
             </div>
           </div>
-          <button class="btn-icon-text" id="btn-reset-chat" title="开启新对话">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 5v14M5 12h14"/>
-            </svg>
-            新对话
-          </button>
+          <div class="header-actions">
+            <button class="btn-icon-text" id="btn-open-settings" title="配置 DeepSeek API Key">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+              <span id="settings-btn-label">Key</span>
+            </button>
+            <button class="btn-icon-text" id="btn-reset-chat" title="开启新对话">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>
+              新对话
+            </button>
+          </div>
         </header>
 
         <!-- 视图 1：AI 问答 (RAG 对话) -->
@@ -161,6 +170,42 @@
           </div>
           <h3 class="sheet-title" id="sheet-title">来源标题</h3>
           <div class="sheet-content" id="sheet-content">原文摘录内容...</div>
+        </div>
+      </div>
+
+      <!-- DeepSeek API Key 设置抽屉 -->
+      <div class="sheet-backdrop" id="settings-backdrop">
+        <div class="bottom-sheet">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <div>
+              <span class="sheet-badge" id="settings-mode-badge">当前：离线模拟模式</span>
+            </div>
+            <button class="btn-close-sheet" id="btn-close-settings">✕</button>
+          </div>
+          <h3 class="sheet-title">接入 DeepSeek 大模型（BYOK）</h3>
+          <div class="settings-form">
+            <label class="settings-label" for="deepseek-key-input">DeepSeek API Key</label>
+            <input
+              type="password"
+              id="deepseek-key-input"
+              class="settings-input"
+              placeholder="输入 sk- 开头的密钥（留空则使用模拟模式）"
+              autocomplete="off"
+            />
+            <label class="settings-label" for="deepseek-model-select">选择模型</label>
+            <select id="deepseek-model-select" class="settings-input">
+              <option value="deepseek-chat">deepseek-chat（推荐 · 响应快）</option>
+              <option value="deepseek-reasoner">deepseek-reasoner（深度推理）</option>
+            </select>
+            <p class="settings-hint">
+              🔒 安全提示：API Key 仅保存在你当前手机/电脑浏览器的本地缓存（localStorage）中，直接向 DeepSeek 官方接口发起请求，不会上传到任何第三方服务器。
+            </p>
+            <div class="quiz-nav-row">
+              <button class="btn-secondary" id="btn-clear-key">清空密钥</button>
+              <button class="btn-primary-full" style="flex:1.4" id="btn-save-settings">保存并启用</button>
+            </div>
+          </div>
         </div>
       </div>
 

@@ -3,6 +3,7 @@
  */
 
 const STORAGE_KEY_FAV = "gongkao_rag_favorites_v1";
+const STORAGE_KEY_DS = "gongkao_deepseek_config_v1";
 
 const state = {
   currentSubject: "全部",
@@ -10,6 +11,7 @@ const state = {
   kbSearch: "",
   isGenerating: false,
   favorites: loadFavorites(),
+  deepseek: loadDeepSeekConfig(),
   quiz: {
     stage: "setup",
     selectedType: "all",
@@ -42,10 +44,23 @@ const sheetScoreEl = document.getElementById("sheet-score");
 const sheetTitleEl = document.getElementById("sheet-title");
 const sheetContentEl = document.getElementById("sheet-content");
 
+// DeepSeek 设置抽屉 DOM
+const appSubtitleEl = document.getElementById("app-subtitle");
+const btnOpenSettingsEl = document.getElementById("btn-open-settings");
+const settingsBtnLabelEl = document.getElementById("settings-btn-label");
+const settingsBackdropEl = document.getElementById("settings-backdrop");
+const btnCloseSettingsEl = document.getElementById("btn-close-settings");
+const settingsModeBadgeEl = document.getElementById("settings-mode-badge");
+const deepseekKeyInputEl = document.getElementById("deepseek-key-input");
+const deepseekModelSelectEl = document.getElementById("deepseek-model-select");
+const btnSaveSettingsEl = document.getElementById("btn-save-settings");
+const btnClearKeyEl = document.getElementById("btn-clear-key");
+
 // 初始化
 function init() {
   updateStatusTime();
   setInterval(updateStatusTime, 30000);
+  syncDeepSeekUI();
   renderWelcomeCard();
   renderQuiz();
   renderKnowledgeBase();
@@ -122,6 +137,28 @@ function bindEvents() {
   citationBackdropEl.addEventListener("click", (e) => {
     if (e.target === citationBackdropEl) closeCitationSheet();
   });
+
+  // DeepSeek 设置抽屉事件
+  btnOpenSettingsEl.addEventListener("click", openSettingsSheet);
+  btnCloseSettingsEl.addEventListener("click", closeSettingsSheet);
+  settingsBackdropEl.addEventListener("click", (e) => {
+    if (e.target === settingsBackdropEl) closeSettingsSheet();
+  });
+  btnSaveSettingsEl.addEventListener("click", () => {
+    state.deepseek.apiKey = deepseekKeyInputEl.value.trim();
+    state.deepseek.model = deepseekModelSelectEl.value;
+    saveDeepSeekConfig();
+    syncDeepSeekUI();
+    closeSettingsSheet();
+    showToast(state.deepseek.apiKey ? "已启用 DeepSeek 真实大模型" : "已切换为离线模拟模式");
+  });
+  btnClearKeyEl.addEventListener("click", () => {
+    deepseekKeyInputEl.value = "";
+    state.deepseek.apiKey = "";
+    saveDeepSeekConfig();
+    syncDeepSeekUI();
+    showToast("已清空 API Key");
+  });
 }
 
 function switchTab(targetId) {
@@ -176,7 +213,7 @@ function renderWelcomeQuickPrompts() {
 }
 
 // 处理发送提问
-function handleSend(rawText) {
+async function handleSend(rawText) {
   const query = rawText.trim();
   if (!query || state.isGenerating) return;
 
@@ -188,12 +225,51 @@ function handleSend(rawText) {
 
   // 2. 渲染 RAG 检索三步加载动画
   const loadingId = "rag-loading-" + Date.now();
-  appendRagLoading(loadingId);
+  const useDeepSeek = Boolean(state.deepseek.apiKey);
+  appendRagLoading(loadingId, useDeepSeek);
 
   const step1 = document.querySelector(`#${loadingId} [data-step="1"]`);
   const step2 = document.querySelector(`#${loadingId} [data-step="2"]`);
   const step3 = document.querySelector(`#${loadingId} [data-step="3"]`);
 
+  if (useDeepSeek) {
+    // 真实 DeepSeek + 本地 RAG 上下文模式
+    setTimeout(() => {
+      if (step1) step1.className = "rag-step done";
+      if (step2) step2.className = "rag-step active";
+    }, 220);
+
+    const { citations, contextText } = retrieveRagContext(query, state.currentSubject);
+
+    setTimeout(() => {
+      if (step2) step2.className = "rag-step done";
+      if (step3) step3.className = "rag-step active";
+    }, 450);
+
+    try {
+      const dsResult = await callDeepSeekAPI(query, state.currentSubject, contextText);
+      const loadingEl = document.getElementById(loadingId);
+      if (loadingEl) loadingEl.remove();
+
+      appendAiMessage({
+        id: "ds-" + Date.now(),
+        subject: `${state.currentSubject === "全部" ? "综合" : state.currentSubject} · ${state.deepseek.model}`,
+        question: query,
+        conclusion: dsResult.conclusion,
+        points: dsResult.points,
+        citations
+      });
+    } catch (err) {
+      const loadingEl = document.getElementById(loadingId);
+      if (loadingEl) loadingEl.remove();
+      appendErrorMessage(err.message || "调用 DeepSeek 接口失败，请检查 API Key 或网络");
+    } finally {
+      state.isGenerating = false;
+    }
+    return;
+  }
+
+  // 离线模拟 RAG 模式
   setTimeout(() => {
     if (step1) step1.className = "rag-step done";
     if (step2) step2.className = "rag-step active";
@@ -222,19 +298,137 @@ function appendUserMessage(text) {
   scrollToBottom();
 }
 
-function appendRagLoading(id) {
+function appendRagLoading(id, isLiveDeepSeek = false) {
   const row = document.createElement("div");
   row.className = "msg-row assistant";
   row.id = id;
+  const step3Text = isLiveDeepSeek
+    ? `● 正在请求 DeepSeek (${escapeHtml(state.deepseek.model)}) 生成解析...`
+    : "● 结合检索依据生成结构化解析...";
   row.innerHTML = `
     <div class="rag-loading-card">
       <div class="rag-step active" data-step="1">● 正在检索考公真题与政策库...</div>
       <div class="rag-step" data-step="2">● 匹配高相关考点片段...</div>
-      <div class="rag-step" data-step="3">● 结合检索依据生成结构化解析...</div>
+      <div class="rag-step" data-step="3">${step3Text}</div>
     </div>
   `;
   chatMessagesEl.appendChild(row);
   scrollToBottom();
+}
+
+function appendErrorMessage(errMsg) {
+  const row = document.createElement("div");
+  row.className = "msg-row assistant";
+  const card = document.createElement("div");
+  card.className = "msg-card-ai";
+  card.innerHTML = `
+    <div class="ai-error-box">
+      <strong>DeepSeek 请求失败：</strong>${escapeHtml(errMsg)}
+    </div>
+    <button class="btn-ask-ai" id="btn-err-open-settings">重新检查 API Key 设置</button>
+  `;
+  card.querySelector("#btn-err-open-settings").addEventListener("click", openSettingsSheet);
+  row.appendChild(card);
+  chatMessagesEl.appendChild(row);
+  scrollToBottom();
+}
+
+async function callDeepSeekAPI(query, subject, contextText) {
+  const systemPrompt = `你是一位专业、严谨的公务员考试（国考/省考）辅导名师。请优先参考下面检索到的【考公知识库参考片段】，回答学生关于【${subject}】的提问。
+请严格按照以下 JSON 格式返回结果（不要输出多余的 markdown 代码块标记）：
+{
+  "conclusion": "一两句话的核心结论",
+  "points": ["分点解析1", "分点解析2", "分点解析3"]
+}
+
+【考公知识库参考片段】：
+${contextText}`;
+
+  const resp = await fetch("https://api.deepseek.com/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${state.deepseek.apiKey}`
+    },
+    body: JSON.stringify({
+      model: state.deepseek.model,
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: query }
+      ],
+      temperature: 0.4
+    })
+  });
+
+  if (!resp.ok) {
+    let detail = `HTTP ${resp.status}`;
+    try {
+      const errJson = await resp.json();
+      if (errJson.error && errJson.error.message) detail = errJson.error.message;
+    } catch {}
+    throw new Error(detail);
+  }
+
+  const data = await resp.json();
+  const rawContent = data?.choices?.[0]?.message?.content?.trim() || "";
+  if (!rawContent) throw new Error("模型未返回有效内容");
+
+  try {
+    const cleaned = rawContent.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+    const parsed = JSON.parse(cleaned);
+    return {
+      conclusion: parsed.conclusion || "已为你生成考公解析：",
+      points: Array.isArray(parsed.points) && parsed.points.length > 0 ? parsed.points : [rawContent]
+    };
+  } catch {
+    const lines = rawContent.split("\n").map((l) => l.trim()).filter(Boolean);
+    return {
+      conclusion: lines[0] || "DeepSeek 考公解答：",
+      points: lines.length > 1 ? lines.slice(1) : [rawContent]
+    };
+  }
+}
+
+function openSettingsSheet() {
+  deepseekKeyInputEl.value = state.deepseek.apiKey || "";
+  deepseekModelSelectEl.value = state.deepseek.model || "deepseek-chat";
+  settingsBackdropEl.classList.add("open");
+}
+
+function closeSettingsSheet() {
+  settingsBackdropEl.classList.remove("open");
+}
+
+function syncDeepSeekUI() {
+  const hasKey = Boolean(state.deepseek.apiKey);
+  if (appSubtitleEl) {
+    appSubtitleEl.innerHTML = hasKey
+      ? `<span class="dot-online"></span>DeepSeek (${escapeHtml(state.deepseek.model)}) + RAG 已连接`
+      : `<span class="dot-online"></span>模拟 RAG 模式 · 右上角可配 DeepSeek`;
+  }
+  if (btnOpenSettingsEl) {
+    btnOpenSettingsEl.classList.toggle("active-key", hasKey);
+  }
+  if (settingsBtnLabelEl) {
+    settingsBtnLabelEl.textContent = hasKey ? "已连AI" : "Key";
+  }
+  if (settingsModeBadgeEl) {
+    settingsModeBadgeEl.textContent = hasKey ? "当前：DeepSeek 真实大模型" : "当前：离线模拟模式";
+  }
+}
+
+function loadDeepSeekConfig() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY_DS)) || { apiKey: "", model: "deepseek-chat" };
+  } catch {
+    return { apiKey: "", model: "deepseek-chat" };
+  }
+}
+
+function saveDeepSeekConfig() {
+  try {
+    localStorage.setItem(STORAGE_KEY_DS, JSON.stringify(state.deepseek));
+  } catch {}
 }
 
 function appendAiMessage(data) {
