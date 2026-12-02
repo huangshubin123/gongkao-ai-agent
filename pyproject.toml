@@ -1,0 +1,38 @@
+[project]
+name = "gongkao-ai-agent"
+version = "0.1.0"
+description = "招考 AI 工作台（P0：2026 国考与省考智能选岗）"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.5.0",
+    "psycopg[binary]>=3.2.0",
+    "pandas>=2.2.0",
+    "openpyxl>=3.1.0",
+    "xlrd>=2.0.1",
+    "openai>=1.50.0",
+    "python-multipart>=0.0.12",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.8.0",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+# E/F: 基础语法与错误 | I: import 排序 | D: docstring 规范检查
+select = ["E", "F", "I", "D"]
+ignore = [
+    "D100", # 允许模块顶部不强制写 docstring
+    "D104", # 允许空 __init__.py 不写 docstring
+    "D400", # 中文句号（。）不触发英文句点报错
+    "D415", # 中文句号（。）不触发英文标点报错
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
