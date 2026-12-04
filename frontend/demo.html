@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>公考智能工作台 · 选岗演示</title>
+  <style>
+    :root {
+      --bg-canvas: #f5f6f8;
+      --bg-card: #ffffff;
+      --bg-subtle: #f2f3f5;
+      --bg-hover: #f7f8fa;
+      --primary: #3370ff;
+      --primary-hover: #245bdb;
+      --primary-soft: #eef3ff;
+      --text-main: #1f2329;
+      --text-secondary: #646a73;
+      --text-muted: #8f959e;
+      --border: #dee0e3;
+      --border-light: #ebedf0;
+      --danger-bg: #fff0f0;
+      --danger-text: #d83931;
+      --danger-border: #fdcdc5;
+      --warn-bg: #fff7e6;
+      --warn-text: #d46b08;
+      --warn-border: #ffd591;
+      --success-bg: #e8ffea;
+      --success-text: #00b42a;
+      --success-border: #aff0b5;
+      --radius-card: 10px;
+      --radius-ctrl: 6px;
+      --shadow-sm: 0 1px 2px rgba(31, 35, 41, 0.04);
+      --shadow-md: 0 4px 16px rgba(31, 35, 41, 0.08);
+      --sidebar-w: 210px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .demo-banner {
+      background: #eef3ff;
+      border-bottom: 1px solid #d6e4ff;
+      color: #1d39c4;
+      font-size: 13px;
+      padding: 7px 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .demo-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .app-shell {
+      display: flex;
+      flex: 1;
+      min-height: calc(100vh - 36px);
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--bg-card);
+      border-right: 1px solid var(--border-light);
+      padding: 18px 12px;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 2px 8px 16px;
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 14px;
+    }
+    .brand-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #3370ff 0%, #5b8cff 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 15px; font-weight: 600; color: var(--text-main); }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-weight: 500;
+      margin-bottom: 4px;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+    .nav-item:hover { background: var(--bg-hover); color: var(--text-main); }
+    .nav-item.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .nav-item-left { display: flex; align-items: center; gap: 8px; }
+    .nav-tag-hold {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+
+    .main-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-light);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 50px;
+    }
+    .tabs { display: flex; gap: 24px; height: 100%; }
+    .tab-btn {
+      background: none;
+      border: none;
+      height: 100%;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      position: relative;
+      padding: 0 4px;
+    }
+    .tab-btn:hover { color: var(--text-main); }
+    .tab-btn.active { color: var(--primary); font-weight: 600; }
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2.5px;
+      background: var(--primary);
+      border-radius: 2px 2px 0 0;
+    }
+
+    .content {
+      padding: 20px 24px 36px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-sm);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px 14px;
+    }
+    @media (max-width: 1080px) { .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 720px) {
+      .app-shell { flex-direction: column; }
+      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border-light); padding: 12px; }
+      .brand { padding-bottom: 10px; margin-bottom: 10px; }
+      .content { padding: 14px; }
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+    .field select,
+    .field input {
+      width: 100%;
+      height: 34px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-ctrl);
+      font-size: 13px;
+      color: var(--text-main);
+      background: #fff;
+      outline: none;
+    }
+    .field select:focus,
+    .field input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(51, 112, 255, 0.14);
+    }
+
+    .filter-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .btn {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: var(--radius-ctrl);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-default { background: #fff; border-color: var(--border); color: var(--text-main); }
+    .btn-default:hover { background: var(--bg-hover); border-color: #c9cdd4; }
+    .btn-ai {
+      background: linear-gradient(90deg, #3370ff 0%, #5e5ce6 100%);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(51, 112, 255, 0.22);
+    }
+    .btn-ai:hover { opacity: 0.93; }
+    .btn-danger-soft {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+    .btn-danger-soft:hover { background: #ffe4e1; }
+    .btn-sm { height: 28px; padding: 0 10px; font-size: 12px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .result-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .count-text { font-size: 14px; color: var(--text-secondary); }
+    .count-text strong { color: var(--primary); font-size: 16px; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 900px;
+    }
+    thead th {
+      background: #f7f8fa;
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-light);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: top;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr { transition: background 0.12s; cursor: pointer; }
+    tbody tr:hover { background: #f8faff; }
+
+    .org-name { font-weight: 600; color: var(--text-main); }
+    .pos-name { color: var(--text-secondary); font-size: 12.5px; margin-top: 2px; }
+    .sub-text { color: var(--text-muted); font-size: 12px; margin-top: 2px; }
+
+    .risk-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tag-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+      font-size: 11.5px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .tag-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+      font-size: 11.5px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .tag-neutral {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    .pill-success {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+    .pill-blue {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .ai-box {
+      border: 1px solid #d6e4ff;
+      background: linear-gradient(180deg, #f8faff 0%, #ffffff 42%);
+    }
+    .ai-input-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .ai-input-row input {
+      flex: 1;
+      min-width: 240px;
+      height: 38px;
+      padding: 0 12px;
+      border: 1px solid #c2d6ff;
+      border-radius: var(--radius-ctrl);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .ai-input-row input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(51, 112, 255, 0.14);
+    }
+
+    .ai-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    @media (max-width: 1050px) { .ai-cards { grid-template-columns: 1fr; } }
+
+    .ai-card {
+      background: #fff;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .ai-card:hover { border-color: #b7cdff; box-shadow: var(--shadow-md); }
+    .rank-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 6px;
+    }
+    .rank-1 { background: #3370ff; color: #fff; }
+    .rank-2 { background: #eef3ff; color: #3370ff; }
+    .rank-3 { background: #f2f3f5; color: #4e5969; }
+    .ai-section-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 3px; }
+    .ai-reason { font-size: 13px; color: var(--text-main); background: #f7f9fc; padding: 9px 10px; border-radius: 6px; }
+    .ai-risk { font-size: 12.5px; color: var(--danger-text); background: var(--danger-bg); padding: 8px 10px; border-radius: 6px; border: 1px solid var(--danger-border); }
+    .ai-card-footer { margin-top: auto; padding-top: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    .upload-zone {
+      border: 1.5px dashed #b7cdff;
+      background: #f8faff;
+      border-radius: 10px;
+      padding: 26px 20px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .upload-zone:hover { border-color: var(--primary); background: #eef3ff; }
+
+    .placeholder-card { text-align: center; padding: 64px 24px; }
+    .placeholder-icon {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: var(--primary-soft); color: var(--primary);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 22px; margin-bottom: 12px;
+    }
+
+    .drawer-mask {
+      position: fixed; inset: 0; background: rgba(31, 35, 41, 0.35);
+      z-index: 100; display: none; justify-content: flex-end;
+    }
+    .drawer-mask.open { display: flex; }
+    .drawer {
+      width: 460px; max-width: 92vw; background: #fff; height: 100%;
+      padding: 22px 24px; overflow-y: auto; box-shadow: -8px 0 28px rgba(31, 35, 41, 0.12);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .drawer-head {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border-light);
+    }
+    .detail-kv { display: grid; grid-template-columns: 98px 1fr; gap: 8px 12px; font-size: 13px; }
+    .detail-k { color: var(--text-muted); }
+    .detail-v { color: var(--text-main); word-break: break-all; }
+
+    .modal-mask {
+      position: fixed; inset: 0; background: rgba(31, 35, 41, 0.4);
+      z-index: 150; display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-mask.open { display: flex; }
+    .modal-box {
+      background: #fff; border-radius: 10px; width: 480px; max-width: 100%;
+      padding: 20px; box-shadow: var(--shadow-md);
+    }
+    .modal-box textarea {
+      width: 100%; height: 170px; margin: 12px 0; padding: 10px;
+      border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-family: inherit;
+    }
+
+    .toast {
+      position: fixed; top: 52px; left: 50%; transform: translateX(-50%) translateY(-10px);
+      background: #1f2329; color: #fff; padding: 9px 18px; border-radius: 8px;
+      font-size: 13px; opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 200;
+      box-shadow: var(--shadow-md);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .hidden { display: none !important; }
+    .empty-state { text-align: center; padding: 36px 16px; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+  <div class="demo-banner">
+    <span class="demo-badge">演示版</span>
+    <span>当前内置 60 条 2026 年真实职位样例，用于确认筛选字段与操作流程。</span>
+  </div>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">公</div>
+        <div class="brand-title">公考智能工作台</div>
+      </div>
+
+      <div class="nav-item active" data-module="job-select" onclick="switchModule('job-select', this)">
+        <div class="nav-item-left"><span>🎯</span><span>智能选岗</span></div>
+      </div>
+      <div class="nav-item" data-module="placeholder-1" onclick="switchModule('placeholder-1', this)">
+        <div class="nav-item-left"><span>🧩</span><span>扩展占位 1</span></div>
+        <span class="nav-tag-hold">预留</span>
+      </div>
+      <div class="nav-item" data-module="placeholder-2" onclick="switchModule('placeholder-2', this)">
+        <div class="nav-item-left"><span>🧩</span><span>扩展占位 2</span></div>
+        <span class="nav-tag-hold">预留</span>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar" id="topbar-job">
+        <div class="tabs">
+          <button class="tab-btn active" id="tab-btn-search" onclick="switchTab('search')">选岗查询</button>
+          <button class="tab-btn" id="tab-btn-ingest" onclick="switchTab('ingest')">职位表管理</button>
+        </div>
+      </header>
+
+      <main class="content" id="module-job-select">
+        <!-- Tab 1：选岗查询 -->
+        <section id="tab-search">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">筛选条件</div>
+            </div>
+
+            <div class="filter-grid">
+              <div class="field">
+                <label>考试类型</label>
+                <select id="f-examType" onchange="runFilter()">
+                  <option value="">全部</option>
+                  <option value="国考">国考</option>
+                  <option value="省考">省考</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>意向地区</label>
+                <select id="f-province" onchange="runFilter()">
+                  <option value="">全部地区</option>
+                  <option value="内蒙古">内蒙古</option>
+                  <option value="北京">北京</option>
+                  <option value="四川">四川</option>
+                  <option value="山东">山东</option>
+                  <option value="广东">广东</option>
+                  <option value="新疆">新疆</option>
+                  <option value="江苏">江苏</option>
+                  <option value="河北">河北</option>
+                  <option value="湖北">湖北</option>
+                  <option value="湖南">湖南</option>
+                  <option value="甘肃">甘肃</option>
+                  <option value="重庆">重庆</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>学历</label>
+                <select id="f-education" onchange="runFilter()">
+                  <option value="">全部</option>
+                  <option value="大专">大专可报</option>
+                  <option value="本科">本科可报</option>
+                  <option value="硕士">硕士可报</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>专业关键词</label>
+                <input id="f-major" type="text" placeholder="如：计算机、法学、会计、中文" oninput="runFilter()" />
+              </div>
+              <div class="field">
+                <label>政治面貌</label>
+                <select id="f-political" onchange="runFilter()">
+                  <option value="">全部</option>
+                  <option value="群众可报">不限（群众可报）</option>
+                  <option value="中共党员">中共党员</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>应届生要求</label>
+                <select id="f-fresh" onchange="runFilter()">
+                  <option value="">全部</option>
+                  <option value="仅限应届">仅限应届生</option>
+                  <option value="不限应届">往届可报</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>基层工作年限</label>
+                <select id="f-workYears" onchange="runFilter()">
+                  <option value="">全部</option>
+                  <option value="无限制">无限制</option>
+                  <option value="2年">2年及以上</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>性别限制</label>
+                <select id="f-gender" onchange="runFilter()">
+                  <option value="">全部</option>
+                  <option value="不限">不限</option>
+                  <option value="限男性">限男性</option>
+                  <option value="限女性">限女性</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="filter-actions">
+              <button class="btn btn-default" onclick="resetFilters()">重置</button>
+              <button class="btn btn-primary" onclick="runFilter(true)">筛选</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="result-bar">
+              <div class="count-text">共找到 <strong id="result-count">60</strong> 个符合条件的岗位</div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-default" onclick="exportCSV()">📥 导出表格</button>
+                <button class="btn btn-ai" onclick="scrollToAIAndRun()">✨ AI 推荐 Top 3</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:110px;">考试 / 地区</th>
+                    <th style="width:230px;">招录机关与职位</th>
+                    <th style="width:62px;">人数</th>
+                    <th style="width:220px;">学历与专业</th>
+                    <th style="width:135px;">政治 / 应届 / 基层</th>
+                    <th style="width:200px;">注意事项</th>
+                    <th style="width:64px;">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="job-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="pagination" id="pagination">
+              <button class="btn btn-default btn-sm" id="btn-prev" onclick="changePage(-1)">上一页</button>
+              <span id="page-info">第 1 / 5 页</span>
+              <button class="btn btn-default btn-sm" id="btn-next" onclick="changePage(1)">下一页</button>
+            </div>
+          </div>
+
+          <div class="card ai-box" id="ai-section">
+            <div class="card-header" style="margin-bottom:10px;">
+              <div class="card-title">✨ AI 推荐岗位</div>
+            </div>
+
+            <div class="ai-input-row">
+              <input
+                id="ai-pref"
+                type="text"
+                value="女生，倾向大城市，尽量避开频繁出差和夜班，招录人数多、稳妥上岸优先"
+                placeholder="填写学员偏好（如：意向城市、能否接受出差/夜班、优先稳妥还是冲刺）"
+              />
+              <button class="btn btn-ai" style="height:38px; padding:0 18px;" onclick="runAIRecommend()">
+                ✨ 生成 Top 3 推荐
+              </button>
+            </div>
+
+            <div id="ai-result-area" style="margin-top:14px;">
+              <div style="font-size:13px; color:var(--text-muted); padding:8px 2px;">
+                填写学员偏好后，点击右侧按钮即可从上方符合条件的岗位中精选 Top 3 推荐方案。
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 2：职位表管理 -->
+        <section id="tab-ingest" class="hidden">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">上传职位表</div>
+            </div>
+            <div class="upload-zone" onclick="simulateUpload()">
+              <div style="font-size:24px; margin-bottom:6px;">📄</div>
+              <div style="font-weight:600; color:var(--text-main);">点击模拟上传新职位表（支持 Excel 与 WPS 表格）</div>
+              <div style="font-size:12.5px; color:var(--text-muted); margin-top:4px;">系统会自动识别重复上传并提醒</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">已上传职位表</div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>文件名</th>
+                    <th>考试类型</th>
+                    <th>岗位数</th>
+                    <th>上传时间</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="batch-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- 扩展占位页 -->
+      <main class="content hidden" id="module-placeholder">
+        <div class="card placeholder-card">
+          <div class="placeholder-icon">🧩</div>
+          <h2 id="placeholder-title" style="font-size:18px; margin-bottom:8px;">扩展占位</h2>
+          <p style="color:var(--text-secondary); max-width:440px; margin:0 auto 18px;">
+            后续新增其他业务功能时，可直接挂载到此处切换使用。
+          </p>
+          <button class="btn btn-primary" onclick="backToJobSelect()">返回智能选岗</button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- 右侧岗位详情抽屉 -->
+  <div class="drawer-mask" id="drawer-mask" onclick="closeDrawer()">
+    <div class="drawer" onclick="event.stopPropagation()">
+      <div class="drawer-head">
+        <div>
+          <div style="font-size:12px; color:var(--primary); font-weight:600;" id="d-code"></div>
+          <h3 style="font-size:16px; margin-top:4px;" id="d-title"></h3>
+          <div style="font-size:13px; color:var(--text-secondary); margin-top:2px;" id="d-org"></div>
+        </div>
+        <button class="btn btn-default btn-sm" onclick="closeDrawer()">关闭</button>
+      </div>
+      <div class="risk-tags" id="d-risks"></div>
+      <div class="detail-kv" id="d-kv"></div>
+      <div style="background:#f7f8fa; padding:12px; border-radius:8px; margin-top:4px;">
+        <div style="font-size:12px; font-weight:600; color:var(--text-secondary); margin-bottom:4px;">完整备注</div>
+        <div style="font-size:13px; color:var(--text-main);" id="d-note"></div>
+      </div>
+      <div style="margin-top:auto; padding-top:12px; border-top:1px solid var(--border-light); display:flex; justify-content:flex-end;">
+        <button class="btn btn-primary" id="d-copy-btn">📋 一键复制给学员</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 复制兜底弹窗 -->
+  <div class="modal-mask" id="copy-modal" onclick="closeCopyModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div style="font-weight:600; font-size:15px;">复制给学员的话术</div>
+      <div style="font-size:12.5px; color:var(--text-muted); margin-top:4px;">当前浏览器限制自动写入剪贴板，请直接全选复制下方内容：</div>
+      <textarea id="copy-modal-text" readonly></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-default" onclick="closeCopyModal()">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const MOCK_JOBS = [{"code": "300110004001", "examType": "国考", "province": "北京", "city": "北京市", "org": "北京市通信管理局 · 业务处室", "position": "一级主任科员及以下", "recruitCount": 1, "education": "硕士研究生及以上", "eduLevel": ["硕士"], "major": "0809电子科学与技术、0810信息与通信工程、0812计算机科学与技术、0835软件工程、0839网络空间安全、0301法学、0501中国语言文学、0503新闻传播学、0258数字经济、0305马克思主义理论", "political": "中共党员", "freshOnly": false, "workYears": "2年", "gender": "不限", "risks": [{"text": "限中共党员", "level": "warn"}, {"text": "须2年基层经历", "level": "warn"}], "extra": {"examCategory": "中央机关及其省级直属机构综合管理类", "interviewRatio": "5:1", "intro": "从事所在地信息通信行业监管等相关工作", "phone": "010-68208718"}, "note": "本科及以上学习阶段均要求取得毕业证和学位证；职位要求专业为报考者研究生所学专业，专业分类参照《研究生教育学科专业目录》。", "id": "GW-01"}, {"code": "300130841003", "examType": "国考", "province": "内蒙古", "city": "内蒙古自治区呼伦贝尔市", "org": "哈尔滨铁路公安局 · 哈尔滨铁路公安局", "position": "海拉尔铁路公安处基层所队民警", "recruitCount": 7, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "大学本科：0301法学类、0402体育学类、0501中国语言文学类、0901植物生产类、0903动物生产类、0904动物医学类、1004公共卫生与预防医学类、1009法医学类； 研究生：1012法医学", "political": "中共党员", "freshOnly": true, "workYears": "无限制", "gender": "限男性", "risks": [{"text": "限男性", "level": "danger"}, {"text": "需体能测评", "level": "danger"}, {"text": "仅限应届生", "level": "warn"}, {"text": "限中共党员", "level": "warn"}], "extra": {"examCategory": "行政执法类", "interviewRatio": "3:1", "intro": "主要从事基层所队执勤执法及警体训练、警犬饲养、疾病预防、法医等工作", "phone": "0451-86429698"}, "note": "1.咨询电话：0451-86429698； 2.职位要求专业为职位要求最低学历及以上各学历阶段对应专业之一即可； 3.限应届毕业生报考，限黑龙江省或内蒙古自治区呼伦贝尔市生源； 4.工作强度大、任务重，限男性； 5.按照招录人民警察要求开展体能测评； 6.符合公安部网站补充公告有关要求； 7.服从处内二次分配。", "id": "GW-02"}, {"code": "300130843010", "examType": "国考", "province": "河北", "city": "河北省廊坊市", "org": "北京铁路公安局 · 北京铁路公安局", "position": "北京铁路公安处基层所队民警", "recruitCount": 3, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "大学本科：0301法学类（法学）； 研究生：0301法学、0351法律", "political": "中共党员", "freshOnly": true, "workYears": "无限制", "gender": "限男性", "risks": [{"text": "限男性", "level": "danger"}, {"text": "需体能测评", "level": "danger"}, {"text": "仅限应届生", "level": "warn"}, {"text": "限中共党员", "level": "warn"}], "extra": {"examCategory": "行政执法类", "interviewRatio": "3:1", "intro": "主要从事基层所队执勤执法等工作", "phone": "010-51832128"}, "note": "1.咨询电话：010-51832128、010-81583133； 2.职位要求专业为职位要求最低学历及以上各学历阶段对应专业之一即可； 3.限应届毕业生报考； 4.工作强度大、任务重，限男性； 5.按照招录人民警察要求开展体能测评； 6.符合公安部网站补充公告有关要求； 7.服从处内二次分配。", "id": "GW-03"}, {"code": "300130843028", "examType": "国考", "province": "河北", "city": "河北省", "org": "北京铁路公安局 · 北京铁路公安局", "position": "石家庄铁路公安处基层所队民警", "recruitCount": 4, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "大学本科：0402体育学类（运动训练、运动人体科学、运动康复、体能训练、体育教育）； 研究生：0403体育学（运动康复、体育教育训练学、运动人体科学）、0452体育（运动训练）", "political": "中共党员", "freshOnly": true, "workYears": "无限制", "gender": "限男性", "risks": [{"text": "限男性", "level": "danger"}, {"text": "需体能测评", "level": "danger"}, {"text": "仅限应届生", "level": "warn"}, {"text": "限中共党员", "level": "warn"}], "extra": {"examCategory": "行政执法类", "interviewRatio": "3:1", "intro": "主要从事特警、反恐处突、突发事件处置等工作", "phone": "010-51832128"}, "note": "1.咨询电话：010-51832128、010-81583133； 2.职位要求专业为职位要求最低学历及以上各学历阶段对应专业之一即可； 3.限应届毕业生报考，报考年龄条件为25周岁以下； 4.工作强度大、任务重，限男性； 5.按照招录人民警察要求开展体能测评； 6.符合公安部网站补充公告有关要求； 7.服从处内二次分配。", "id": "GW-04"}, {"code": "300130845001", "examType": "国考", "province": "内蒙古", "city": "内蒙古自治区巴彦淖尔市", "org": "呼和浩特铁路公安局 · 呼和浩特铁路公安局", "position": "包头铁路公安处基层所队民警", "recruitCount": 1, "education": "本科或硕士研究生", "eduLevel": ["本科", "硕士"], "major": "大学本科：0501中国语言文学类（汉语言文学、汉语言、秘书学）； 研究生：0501中国语言文学", "political": "中共党员", "freshOnly": true, "workYears": "无限制", "gender": "限男性", "risks": [{"text": "限男性", "level": "danger"}, {"text": "需体能测评", "level": "danger"}, {"text": "仅限应届生", "level": "warn"}, {"text": "限中共党员", "level": "warn"}], "extra": {"examCategory": "行政执法类", "interviewRatio": "3:1", "intro": "主要从事线路治安管理、内勤等工作", "phone": "0471-2242588"}, "note": "1.咨询电话：0471-2242588； 2.职位要求专业为职位要求最低学历及以上各学历阶段对应专业之一即可； 3.限应届毕业生报考； 4.工作强度大、任务重，限男性； 5.按照招录人民警察要求开展体能测评； 6.符合公安部网站补充公告有关要求； 7.服从处内二次分配。", "id": "GW-05"}, {"code": "300130848010", "examType": "国考", "province": "湖北", "city": "湖北省", "org": "武汉铁路公安局 · 武汉铁路公安局", "position": "武汉铁路公安处基层所队民警", "recruitCount": 3, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "大学本科：1205图书情报与档案管理类； 研究生：0402心理学、0454应用心理、1352音乐、1301艺术学（音乐）", "political": "中共党员", "freshOnly": true, "workYears": "无限制", "gender": "限男性", "risks": [{"text": "限男性", "level": "danger"}, {"text": "需体能测评", "level": "danger"}, {"text": "仅限应届生", "level": "warn"}, {"text": "限中共党员", "level": "warn"}], "extra": {"examCategory": "行政执法类", "interviewRatio": "3:1", "intro": "主要从事治安管理、档案管理、警营文化建设或民警心理疏导等工作", "phone": "027-51163878"}, "note": "1.咨询电话：027-51163878； 2.职位要求专业为职位要求最低学历及以上各学历阶段对应专业之一即可； 3.限2026届毕业生报考； 4.工作强度大、任务重，限男性； 5.按照招录人民警察要求开展体能测评； 6.符合公安部网站补充公告有关要求； 7.服从处内二次分配。", "id": "GW-06"}, {"code": "300130849007", "examType": "国考", "province": "山东", "city": "山东省", "org": "济南铁路公安局 · 济南铁路公安局", "position": "济南铁路公安处基层所队民警", "recruitCount": 1, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "大学本科：0301法学类； 研究生：0301法学、0351法律", "political": "中共党员", "freshOnly": false, "workYears": "2年", "gender": "限男性", "risks": [{"text": "限男性", "level": "danger"}, {"text": "需体能测评", "level": "danger"}, {"text": "限中共党员", "level": "warn"}, {"text": "须2年基层经历", "level": "warn"}], "extra": {"examCategory": "行政执法类", "interviewRatio": "3:1", "intro": "主要从事火车站及线路治安管理、案件办理等工作", "phone": "0531-82422898"}, "note": "1.咨询电话：0531-82422898； 2.职位要求专业为职位要求最低学历及以上各学历阶段对应专业之一即可； 3.要求服务期满、考核合格，报考年龄不超过30周岁； 4.工作强度大、任务重，限男性； 5.按照招录人民警察要求开展体能测评； 6.符合公安部网站补充公告有关要求； 7.服从处内二次分配。", "id": "GW-07"}, {"code": "300130851004", "examType": "国考", "province": "湖南", "city": "湖南省怀化市", "org": "广州铁路公安局 · 广州铁路公安局", "position": "怀化铁路公安处基层所队民警", "recruitCount": 2, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "大学本科：0501中国语言文学类、0809计算机类、0301法学类； 研究生：0501中国语言文学", "political": "中共党员", "freshOnly": false, "workYears": "无限制", "gender": "限男性", "risks": [{"text": "限男性", "level": "danger"}, {"text": "需体能测评", "level": "danger"}, {"text": "限中共党员", "level": "warn"}], "extra": {"examCategory": "行政执法类", "interviewRatio": "3:1", "intro": "主要从事基层所队执勤执法及文字综合相关工作", "phone": "020-61323488"}, "note": "1.咨询电话：020-61323488； 2.职位要求专业为职位要求最低学历及以上各学历阶段对应专业之一即可； 3.要求服务期满、考核合格，报考年龄不超过30周岁； 4.工作强度大、任务重，限男性； 5.按照招录人民警察要求开展体能测评； 6.符合公安部网站补充公告有关要求； 7.服从处内二次分配。", "id": "GW-08"}, {"code": "300130851022", "examType": "国考", "province": "广东", "city": "广东省东莞市", "org": "广州铁路公安局 · 广州铁路公安局", "position": "深圳铁路公安处基层所队民警", "recruitCount": 1, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "大学本科：0301法学类（法学）、1202工商管理类（会计学、审计学）、0711心理学类； 研究生：0301法学、0351法律", "political": "中共党员", "freshOnly": true, "workYears": "无限制", "gender": "不限", "risks": [{"text": "需体能测评", "level": "danger"}, {"text": "仅限应届生", "level": "warn"}, {"text": "限中共党员", "level": "warn"}], "extra": {"examCategory": "行政执法类", "interviewRatio": "3:1", "intro": "主要从事基层所队执勤执法及财务、审计相关工作", "phone": "020-61323488"}, "note": "1.咨询电话：020-61323488； 2.职位要求专业为职位要求最低学历及以上各学历阶段对应专业之一即可； 3.限应届毕业生报考； 4.按照招录人民警察要求开展体能测评； 5.符合公安部网站补充公告有关要求； 6.服从处内二次分配。", "id": "GW-09"}, {"code": "300130853010", "examType": "国考", "province": "四川", "city": "四川省广元市", "org": "成都铁路公安局 · 成都铁路公安局", "position": "成都铁路公安处基层所队民警", "recruitCount": 2, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "大学本科：0807电子信息类； 研究生：0812计算机科学与技术、0854电子信息（计算机类）", "political": "中共党员", "freshOnly": true, "workYears": "无限制", "gender": "不限", "risks": [{"text": "需体能测评", "level": "danger"}, {"text": "仅限应届生", "level": "warn"}, {"text": "限中共党员", "level": "warn"}], "extra": {"examCategory": "行政执法类", "interviewRatio": "3:1", "intro": "主要从事线路治安管理、警务支援等工作", "phone": "028-86434928"}, "note": "1.咨询电话：028-86434928； 2.职位要求专业为职位要求最低学历及以上各学历阶段对应专业之一即可； 3.限应届毕业生报考，限四川省生源； 4.按照招录人民警察要求开展体能测评； 5.符合公安部网站补充公告有关要求； 6.服从处内二次分配。", "id": "GW-10"}, {"code": "300130853028", "examType": "国考", "province": "重庆", "city": "重庆市", "org": "成都铁路公安局 · 成都铁路公安局", "position": "重庆铁路公安处基层所队民警", "recruitCount": 2, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "大学本科：0402体育学类、0501中国语言文学类、0809计算机类； 研究生：0812计算机科学与技术、0854电子信息（计算机类）", "political": "中共党员", "freshOnly": false, "workYears": "2年", "gender": "限男性", "risks": [{"text": "限男性", "level": "danger"}, {"text": "需体能测评", "level": "danger"}, {"text": "限中共党员", "level": "warn"}, {"text": "须2年基层经历", "level": "warn"}], "extra": {"examCategory": "行政执法类", "interviewRatio": "3:1", "intro": "主要从事线路治安管理工作", "phone": "028-86434928"}, "note": "1.咨询电话：028-86434928； 2.职位要求专业为职位要求最低学历及以上各学历阶段对应专业之一即可； 3.要求服务期满、考核合格，报考年龄不超过30周岁； 4.工作强度大、任务重，限男性； 5.按照招录人民警察要求开展体能测评； 6.符合公安部网站补充公告有关要求； 7.服从处内二次分配。", "id": "GW-11"}, {"code": "300130853046", "examType": "国考", "province": "四川", "city": "四川省", "org": "成都铁路公安局 · 成都铁路公安局", "position": "西昌铁路公安处基层所队民警", "recruitCount": 4, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "大学本科：0301法学类（法学）； 研究生：0301法学、0351法律", "political": "中共党员", "freshOnly": true, "workYears": "无限制", "gender": "限男性", "risks": [{"text": "限男性", "level": "danger"}, {"text": "需体能测评", "level": "danger"}, {"text": "仅限应届生", "level": "warn"}, {"text": "限中共党员", "level": "warn"}], "extra": {"examCategory": "行政执法类", "interviewRatio": "3:1", "intro": "主要从事线路治安管理、法制宣传工作", "phone": "028-86434928"}, "note": "1.咨询电话：028-86434928； 2.职位要求专业为职位要求最低学历及以上各学历阶段对应专业之一即可； 3.限应届毕业生报考； 4.工作强度大、任务重，限男性； 5.按照招录人民警察要求开展体能测评； 6.符合公安部网站补充公告有关要求； 7.服从处内二次分配。", "id": "GW-12"}, {"code": "300130856005", "examType": "国考", "province": "甘肃", "city": "甘肃省天水市", "org": "兰州铁路公安局 · 兰州铁路公安局", "position": "兰州铁路公安处基层所队民警", "recruitCount": 1, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "大学本科：1009法医学类（法医学）； 研究生：1012法医学", "political": "中共党员", "freshOnly": true, "workYears": "无限制", "gender": "限男性", "risks": [{"text": "限男性", "level": "danger"}, {"text": "需体能测评", "level": "danger"}, {"text": "仅限应届生", "level": "warn"}, {"text": "限中共党员", "level": "warn"}], "extra": {"examCategory": "行政执法类", "interviewRatio": "3:1", "intro": "主要从事线路治安管理和痕迹检验工作", "phone": "0931-4958336"}, "note": "1.咨询电话：0931-4958336； 2.职位要求专业为职位要求最低学历及以上各学历阶段对应专业之一即可； 3.限应届毕业生报考； 4.工作强度大、任务重，限男性； 5.按照招录人民警察要求开展体能测评； 6.符合公安部网站补充公告有关要求； 7.服从处内二次分配。", "id": "GW-13"}, {"code": "300130857013", "examType": "国考", "province": "新疆", "city": "新疆维吾尔自治区塔城地区", "org": "乌鲁木齐铁路公安局 · 乌鲁木齐铁路公安局", "position": "奎屯铁路公安处基层所队民警", "recruitCount": 2, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "大学本科：0305马克思主义理论类、0501中国语言文学类、0503新闻传播学类、0804材料类、0809计算机类； 研究生：0812计算机科学与技术、0854电子信息（计算机类）", "political": "中共党员", "freshOnly": true, "workYears": "无限制", "gender": "限男性", "risks": [{"text": "限男性", "level": "danger"}, {"text": "需体能测评", "level": "danger"}, {"text": "仅限应届生", "level": "warn"}, {"text": "限中共党员", "level": "warn"}], "extra": {"examCategory": "行政执法类", "interviewRatio": "3:1", "intro": "主要从事线路治安管理、内勤、护路宣传、检验鉴定及警务设备维护等工作", "phone": "0991-7924383"}, "note": "1.咨询电话：0991-7924383； 2.职位要求专业为职位要求最低学历及以上各学历阶段对应专业之一即可； 3.限应届毕业生报考； 4.工作强度大、任务重，限男性； 5.按照招录人民警察要求开展体能测评； 6.符合公安部网站补充公告有关要求； 7.服从处内二次分配。", "id": "GW-14"}, {"code": "19900072641001", "examType": "省考", "province": "广东", "city": "广州", "org": "中共广东省委老干部局", "position": "广东省老干部大学（广东省省属离休干部服务管理中心）综合岗一级主任科员以下", "recruitCount": 2, "education": "研究生", "eduLevel": ["硕士"], "major": "哲学(A01),政治学(A0302),社会学(A0303),马克思主义理论(A0305),教育学(A0401),中国语言文学(A0501),新闻传播学(A0503),历史学(A06", "political": "中共党员", "freshOnly": false, "workYears": "无限制", "gender": "不限", "risks": [{"text": "限中共党员", "level": "warn"}], "extra": {"examCategory": "综合管理类职位", "interviewRatio": "3:1", "intro": "从事文字材料等综合事务工作", "phone": "见广东省考官方公告"}, "note": "中共党员", "id": "GW-15"}, {"code": "19900342641002", "examType": "省考", "province": "广东", "city": "广州", "org": "广东省残疾人联合会", "position": "机关二级主任科员以下", "recruitCount": 1, "education": "本科以上", "eduLevel": ["本科", "硕士"], "major": "社会体育指导与管理(B040203),汉语言文学(B050101),应用语言学(B050106),新闻学(B050301),传播学(B050304),公共卫生与预防医学类(B100", "political": "不限", "freshOnly": false, "workYears": "2年", "gender": "不限", "risks": [{"text": "须2年基层经历", "level": "warn"}], "extra": {"examCategory": "综合管理类职位", "interviewRatio": "3:1", "intro": "从事文稿起草、综合协调、宣传文化、财务、康复等日常事务性工作", "phone": "见广东省考官方公告"}, "note": "无特殊备注", "id": "GW-16"}, {"code": "19900512641003", "examType": "省考", "province": "广东", "city": "广州", "org": "广东省财政厅", "position": "预算绩效和政府债务监测评价中心一级主任科员以下", "recruitCount": 2, "education": "研究生", "eduLevel": ["硕士"], "major": "应用经济学(A0202),经济法学(A030107),法律（非法学）(A030111),法律（法学）(A030112),计算机科学与技术(A0812),计算机技术硕士（专业硕士）(", "political": "中共党员", "freshOnly": false, "workYears": "无限制", "gender": "不限", "risks": [{"text": "限中共党员", "level": "warn"}], "extra": {"examCategory": "综合管理类职位", "interviewRatio": "3:1", "intro": "从事财政业务相关工作", "phone": "见广东省考官方公告"}, "note": "中共党员", "id": "GW-17"}, {"code": "19900562641008", "examType": "省考", "province": "广东", "city": "广州", "org": "广东省交通运输厅", "position": "航道管理处一级主任科员以下", "recruitCount": 1, "education": "研究生", "eduLevel": ["硕士"], "major": "水文学及水资源(A081501),水力学及河流动力学(A081502),水工结构工程(A081503),港口、海岸及近海工程(A081505)", "political": "不限", "freshOnly": false, "workYears": "2年", "gender": "不限", "risks": [{"text": "须2年基层经历", "level": "warn"}], "extra": {"examCategory": "综合管理类职位", "interviewRatio": "3:1", "intro": "从事航道养护管理及航道行政许可等工作", "phone": "见广东省考官方公告"}, "note": "无特殊备注", "id": "GW-18"}, {"code": "19900582641001", "examType": "省考", "province": "广东", "city": "广州", "org": "广东省农业农村厅", "position": "机关一级主任科员以下", "recruitCount": 1, "education": "研究生", "eduLevel": ["硕士"], "major": "作物学(A0901)", "political": "不限", "freshOnly": false, "workYears": "2年", "gender": "不限", "risks": [{"text": "须2年基层经历", "level": "warn"}], "extra": {"examCategory": "综合管理类职位", "interviewRatio": "3:1", "intro": "从事全省农作物种植管理、政策研究等工作", "phone": "见广东省考官方公告"}, "note": "无特殊备注", "id": "GW-19"}, {"code": "19900632641003", "examType": "省考", "province": "广东", "city": "广州", "org": "广东省审计厅", "position": "一级主任科员以下", "recruitCount": 2, "education": "本科以上", "eduLevel": ["本科", "硕士"], "major": "数据计算及应用(B070104),人工智能(B080717),计算机科学与技术(B080901),数据科学与大数据技术(B080910),大数据管理与应用(B120107) / 计", "political": "不限", "freshOnly": false, "workYears": "2年", "gender": "不限", "risks": [{"text": "须2年基层经历", "level": "warn"}], "extra": {"examCategory": "综合管理类职位", "interviewRatio": "3:1", "intro": "从事审计业务工作", "phone": "见广东省考官方公告"}, "note": "无特殊备注", "id": "GW-20"}, {"code": "19900862641003", "examType": "省考", "province": "广东", "city": "广州", "org": "广东省人民政府地方志办公室", "position": "省志工作处二级主任科员以下", "recruitCount": 1, "education": "研究生", "eduLevel": ["硕士"], "major": "历史学(A06)", "political": "不限", "freshOnly": false, "workYears": "2年", "gender": "不限", "risks": [{"text": "须2年基层经历", "level": "warn"}], "extra": {"examCategory": "综合管理类职位", "interviewRatio": "3:1", "intro": "从事综合文稿工作", "phone": "见广东省考官方公告"}, "note": "无特殊备注", "id": "GW-21"}, {"code": "19900912641015", "examType": "省考", "province": "广东", "city": "珠海", "org": "广东省航道事务中心", "position": "珠江西航道事务中心航道管理岗一级主任科员以下", "recruitCount": 1, "education": "研究生", "eduLevel": ["硕士"], "major": "物理海洋学(A070701),水力学及河流动力学(A081502),水工结构工程(A081503),水利水电工程(A081504),港口、海岸及近海工程(A081505)", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "不限", "risks": [], "extra": {"examCategory": "综合管理类职位", "interviewRatio": "3:1", "intro": "从事航道管理、航道基建管理等工作", "phone": "见广东省考官方公告"}, "note": "无特殊备注", "id": "GW-22"}, {"code": "10103062655001", "examType": "省考", "province": "广东", "city": "广州", "org": "中共广州市委政法委员会", "position": "机关四级主任科员", "recruitCount": 2, "education": "研究生", "eduLevel": ["硕士"], "major": "法学(A0301)", "political": "中共党员", "freshOnly": false, "workYears": "无限制", "gender": "不限", "risks": [{"text": "限中共党员", "level": "warn"}], "extra": {"examCategory": "综合管理类职位", "interviewRatio": "3:1", "intro": "从事机关综合工作", "phone": "见广东省考官方公告"}, "note": "中共党员", "id": "GW-23"}, {"code": "10103302655003", "examType": "省考", "province": "广东", "city": "广州", "org": "广州市财政局", "position": "机关一级主任科员以下", "recruitCount": 1, "education": "研究生", "eduLevel": ["硕士"], "major": "财政学（含∶税收学）(A020203),产业经济学(A020205)", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "不限", "risks": [], "extra": {"examCategory": "综合管理类职位", "interviewRatio": "3:1", "intro": "从事财政管理工作", "phone": "见广东省考官方公告"}, "note": "无特殊备注", "id": "GW-24"}, {"code": "10103332658006", "examType": "省考", "province": "广东", "city": "广州", "org": "广州市生态环境局", "position": "黄埔分局办公室四级主办", "recruitCount": 1, "education": "研究生", "eduLevel": ["硕士"], "major": "财政学（含∶税收学）(A020203),审计硕士（专业硕士）(A020218),会计学(A120201),会计硕士（专业硕士）(A120206)", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "不限", "risks": [], "extra": {"examCategory": "行政执法类职位", "interviewRatio": "3:1", "intro": "从事财务管理工作", "phone": "见广东省考官方公告"}, "note": "无特殊备注", "id": "GW-25"}, {"code": "10103352655005", "examType": "省考", "province": "广东", "city": "广州", "org": "广州市交通运输局（挂广州市公路管理局牌子）", "position": "广州市市政工程安全质量监督站二级主任科员以下", "recruitCount": 1, "education": "研究生", "eduLevel": ["硕士"], "major": "结构工程(A081402),桥梁与隧道工程(A081406)", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "不限", "risks": [], "extra": {"examCategory": "综合管理类职位", "interviewRatio": "3:1", "intro": "从事市政工程质量安全监管、轨道交通工程质量安全监管等工作", "phone": "见广东省考官方公告"}, "note": "无特殊备注", "id": "GW-26"}, {"code": "400005011", "examType": "省考", "province": "江苏", "city": "常州市", "org": "市纪委监委", "position": "审查调查室一级科员", "recruitCount": 3, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "法律类，公安类", "political": "中共党员", "freshOnly": false, "workYears": "无限制", "gender": "不限", "risks": [{"text": "经常出差/驻点", "level": "danger"}, {"text": "须法考证书", "level": "danger"}, {"text": "限中共党员", "level": "warn"}], "extra": {"examCategory": "A类", "interviewRatio": "3:1", "intro": "从事审查调查工作", "phone": "见江苏省考职位简介表"}, "note": "取得相应学位，取得国家法律职业资格证书（A类），中共党员（含预备），长期驻点，经常出差", "id": "GW-27"}, {"code": "4000077", "examType": "省考", "province": "江苏", "city": "常州市", "org": "市公安局", "position": "相应职级警员", "recruitCount": 5, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "法律类，公安类", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "限男性", "risks": [{"text": "限男性", "level": "danger"}], "extra": {"examCategory": "B类", "interviewRatio": "3:1", "intro": "从事基层公安机关一线执法执勤工作", "phone": "见江苏省考职位简介表"}, "note": "取得相应学位，单侧裸眼视力低于4.8不合格，男性", "id": "GW-28"}, {"code": "40000171", "examType": "省考", "province": "江苏", "city": "常州市", "org": "市农业农村局", "position": "计划财务与审计处一级科员", "recruitCount": 1, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "财务财会类", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "不限", "risks": [], "extra": {"examCategory": "A类", "interviewRatio": "3:1", "intro": "从事农业农村发展财政、金融政策落实、项目管理和审计工作", "phone": "见江苏省考职位简介表"}, "note": "取得相应学位", "id": "GW-29"}, {"code": "4020051360", "examType": "省考", "province": "江苏", "city": "常州市天宁区", "org": "区委社会工作部", "position": "“两新”工委办公室一级科员", "recruitCount": 1, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "经济类，计算机类", "political": "中共党员", "freshOnly": true, "workYears": "无限制", "gender": "限男性", "risks": [{"text": "限男性", "level": "danger"}, {"text": "仅限应届生", "level": "warn"}, {"text": "限中共党员", "level": "warn"}], "extra": {"examCategory": "A类", "interviewRatio": "3:1", "intro": "从事“两企三新”党建、社会治理等工作", "phone": "见江苏省考职位简介表"}, "note": "取得相应学位，面向2026年普通高校应届毕业生，中共党员（含预备），男性", "id": "GW-30"}, {"code": "4040015291", "examType": "省考", "province": "江苏", "city": "常州市钟楼区", "org": "区城市管理局", "position": "区城管行政执法大队一级行政执法员（参照管理）", "recruitCount": 1, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "不限", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "限女性", "risks": [{"text": "限女性", "level": "warn"}, {"text": "5年最低服务期", "level": "warn"}], "extra": {"examCategory": "B类", "interviewRatio": "3:1", "intro": "从事城市管理行政执法工作", "phone": "见江苏省考职位简介表"}, "note": "取得相应学位，面向服务基层项目人员、服现役满五年的我省户籍（生源）高校毕业生退役军人、符合相关条件并在我省安排工作的退役军士和义务兵，女性", "id": "GW-31"}, {"code": "405008032", "examType": "省考", "province": "江苏", "city": "常州经开区", "org": "横山桥镇人民政府", "position": "一级科员", "recruitCount": 1, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "经济类，财务财会类", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "限女性", "risks": [{"text": "限女性", "level": "warn"}], "extra": {"examCategory": "C类", "interviewRatio": "3:1", "intro": "从事财务管理工作", "phone": "见江苏省考职位简介表"}, "note": "取得相应学位，女性", "id": "GW-32"}, {"code": "4120053371", "examType": "省考", "province": "江苏", "city": "常州市武进区", "org": "区人民法院", "position": "五级法官助理", "recruitCount": 3, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "法律类", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "限女性", "risks": [{"text": "限女性", "level": "warn"}, {"text": "须法考证书", "level": "danger"}], "extra": {"examCategory": "A类", "interviewRatio": "3:1", "intro": "从事审判执行工作", "phone": "见江苏省考职位简介表"}, "note": "取得相应学位，取得国家法律职业资格证书（A类），女性", "id": "GW-33"}, {"code": "412008022", "examType": "省考", "province": "江苏", "city": "常州市武进区", "org": "前黄镇人民政府", "position": "一级科员", "recruitCount": 1, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "财务财会类", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "限女性", "risks": [{"text": "限女性", "level": "warn"}], "extra": {"examCategory": "C类", "interviewRatio": "3:1", "intro": "从事财务管理工作", "phone": "见江苏省考职位简介表"}, "note": "取得相应学位，女性", "id": "GW-34"}, {"code": "4130072", "examType": "省考", "province": "江苏", "city": "常州市金坛区", "org": "市公安局金坛分局", "position": "相应职级警员", "recruitCount": 3, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "计算机（网络管理）类", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "限男性", "risks": [{"text": "限男性", "level": "danger"}], "extra": {"examCategory": "B类", "interviewRatio": "3:1", "intro": "从事基层公安机关一线执法执勤工作", "phone": "见江苏省考职位简介表"}, "note": "取得相应学位，单侧矫正视力低于5.0不合格，男性", "id": "GW-35"}, {"code": "41300302", "examType": "省考", "province": "江苏", "city": "常州市金坛区", "org": "区市场监督管理局", "position": "区市场监管行政执法大队一级行政执法员（参照管理）", "recruitCount": 1, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "机电控制类，机械工程类，安全生产类", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "限女性", "risks": [{"text": "限女性", "level": "warn"}], "extra": {"examCategory": "B类", "interviewRatio": "3:1", "intro": "从事特种设备安全监管工作", "phone": "见江苏省考职位简介表"}, "note": "取得相应学位，女性", "id": "GW-36"}, {"code": "48100151", "examType": "省考", "province": "江苏", "city": "溧阳市", "org": "市交通运输局", "position": "办公室一级科员", "recruitCount": 1, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "中文文秘类", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "不限", "risks": [], "extra": {"examCategory": "A类", "interviewRatio": "3:1", "intro": "从事综合文字及新闻宣传工作", "phone": "见江苏省考职位简介表"}, "note": "取得相应学位", "id": "GW-37"}, {"code": "4810089916", "examType": "省考", "province": "江苏", "city": "溧阳市", "org": "镇级人民政府", "position": "一级科员", "recruitCount": 1, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "环境保护类", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "限女性", "risks": [{"text": "限女性", "level": "warn"}], "extra": {"examCategory": "C类", "interviewRatio": "3:1", "intro": "从事环境保护工作", "phone": "见江苏省考职位简介表"}, "note": "取得相应学位，女性", "id": "GW-38"}, {"code": "13730001001000001", "examType": "省考", "province": "山东", "city": "济南市市中区", "org": "山东省纪委监委派驻机构", "position": "监督检查审查调查职位", "recruitCount": 3, "education": "研究生", "eduLevel": ["硕士"], "major": "法学一级学科（法学理论、刑法学、民商法学（含：劳动法学、社会保障法学）、监察法学、侦查学、经济法学、国家监察学、廉政法学、廉政学二级学科），应用经济学一级学科（财政学（含：税收学）", "political": "中共党员", "freshOnly": false, "workYears": "2年", "gender": "不限", "risks": [{"text": "经常出差/驻点", "level": "danger"}, {"text": "需夜班/加班", "level": "danger"}, {"text": "限中共党员", "level": "warn"}, {"text": "须2年基层经历", "level": "warn"}], "extra": {"examCategory": "A类", "interviewRatio": "3:1", "intro": "从事监督检查、审查调查等工作", "phone": "0531-51777213"}, "note": "1.可适应较多加班和出差； 2.近亲属为省纪委监委或上级纪检监察机关重点监督对象或在省纪委监委工作的人员不得报考。", "id": "GW-39"}, {"code": "13730017001000001", "examType": "省考", "province": "山东", "city": "济南市历下区", "org": "山东省价格认证中心", "position": "价格监测职位", "recruitCount": 1, "education": "研究生", "eduLevel": ["硕士"], "major": "电气工程一级学科，石油与天然气工程一级学科，化学工程与技术一级学科，材料科学与工程一级学科，冶金工程一级学科，矿业工程一级学科，含相关专业的专业学位", "political": "不限", "freshOnly": false, "workYears": "2年", "gender": "不限", "risks": [{"text": "须2年基层经历", "level": "warn"}], "extra": {"examCategory": "A类", "interviewRatio": "3:1", "intro": "从事价格监测、价格指数编制等工作，对重要商品和服务的价格、成本、市场供求等情况进行监测、分析、预警和信息发布，需深入一线开展价格监测调研", "phone": "0531-51783267"}, "note": "无特殊备注", "id": "GW-40"}, {"code": "13730023004000003", "examType": "省考", "province": "山东", "city": "济南市章丘区", "org": "山东省戒毒监测治疗所", "position": "心理矫正职位", "recruitCount": 1, "education": "大学本科以上", "eduLevel": ["本科", "硕士"], "major": "心理学、应用心理学专业 / 心理学一级学科（基础心理学、应用心理学、临床心理学、人格与心理健康、咨询与临床心理学、犯罪心理学二级学科），应用心理专业学位", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "不限", "risks": [], "extra": {"examCategory": "B类", "interviewRatio": "3:1", "intro": "从事戒毒人员和自愿戒治人员心理咨询、心理矫治工作", "phone": "0533-6689336"}, "note": "职位其他要求，详见《2026年度山东省司法行政机关考试录用公务员（人民警察）简章》。", "id": "GW-41"}, {"code": "13730035001000002", "examType": "省考", "province": "山东", "city": "济南市历下区", "org": "机关", "position": "市场监管职位B", "recruitCount": 2, "education": "研究生", "eduLevel": ["硕士"], "major": "法学一级学科，法律专业学位", "political": "不限", "freshOnly": false, "workYears": "2年", "gender": "不限", "risks": [{"text": "须法考证书", "level": "danger"}, {"text": "须2年基层经历", "level": "warn"}], "extra": {"examCategory": "A类", "interviewRatio": "3:1", "intro": "从事市场监管监督检查、行政执法等相关工作", "phone": "0531-51792092"}, "note": "通过国家统一法律职业资格考试，取得《法律职业资格证书》（A证）", "id": "GW-42"}, {"code": "13730043001000012", "examType": "省考", "province": "山东", "city": "潍坊市寒亭区", "org": "山东省潍坊监狱", "position": "狱内核算管理职位", "recruitCount": 1, "education": "大学本科以上", "eduLevel": ["本科", "硕士"], "major": "会计学、财务管理、审计学、金融学专业，及其近似专业 / 工商管理一级学科（会计学、财务管理、财务管理学、审计学、金融管理、金融与财务管理二级学科），应用经济学一级学科（金融学（含∶", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "限男性", "risks": [{"text": "限男性", "level": "danger"}], "extra": {"examCategory": "B类", "interviewRatio": "3:1", "intro": "", "phone": "0536-5011513"}, "note": "省属监狱相关职位其他要求，详见2026年度山东省司法行政机关考试录用公务员（人民警察）简章。", "id": "GW-43"}, {"code": "13730043003000012", "examType": "省考", "province": "山东", "city": "临沂市兰山区", "org": "山东省临沂监狱", "position": "宣传教育职位", "recruitCount": 1, "education": "大学本科以上", "eduLevel": ["本科", "硕士"], "major": "广播电视编导、播音与主持艺术、动画、影视摄影与制作专业，及其近似专业 / 戏剧与影视学一级学科（广播电视艺术学、播音主持艺术学、动画学、电影制作学二级学科），含相关专业的专业学位", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "不限", "risks": [], "extra": {"examCategory": "B类", "interviewRatio": "3:1", "intro": "", "phone": "0539-8361683"}, "note": "省属监狱相关职位其他要求，详见2026年度山东省司法行政机关考试录用公务员（人民警察）简章。", "id": "GW-44"}, {"code": "13730043006000003", "examType": "省考", "province": "山东", "city": "济南市济阳区", "org": "山东省济微监狱", "position": "监狱管理职位（定向）", "recruitCount": 4, "education": "大学专科以上", "eduLevel": ["大专", "本科", "硕士"], "major": "不限专业", "political": "不限", "freshOnly": true, "workYears": "无限制", "gender": "限男性", "risks": [{"text": "限男性", "level": "danger"}, {"text": "5年最低服务期", "level": "warn"}, {"text": "仅限应届生", "level": "warn"}], "extra": {"examCategory": "B类", "interviewRatio": "3:1", "intro": "", "phone": "0531-55861336"}, "note": "1.省属监狱相关职位其他要求，详见2026年度山东省司法行政机关考试录用公务员（人民警察）简章； 2.在录用单位最低服务年限为5年。", "id": "GW-45"}, {"code": "13730043008000003", "examType": "省考", "province": "山东", "city": "日照市东港区", "org": "山东省鲁南监狱", "position": "狱政管理职位", "recruitCount": 5, "education": "大学本科以上", "eduLevel": ["本科", "硕士"], "major": "法学类，治安学、侦查学、技术侦查学、犯罪学、警务指挥与战术专业，及其近似专业 / 法学一级学科，公安学一级学科,含相关专业的专业学位", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "限男性", "risks": [{"text": "限男性", "level": "danger"}], "extra": {"examCategory": "B类", "interviewRatio": "3:1", "intro": "", "phone": "0633-3326379"}, "note": "省属监狱相关职位其他要求，详见2026年度山东省司法行政机关考试录用公务员（人民警察）简章。", "id": "GW-46"}, {"code": "13730043010000004", "examType": "省考", "province": "山东", "city": "淄博市淄川区", "org": "山东省淄博监狱", "position": "教育矫治职位", "recruitCount": 3, "education": "大学本科以上", "eduLevel": ["本科", "硕士"], "major": "教育学类，心理学类 / 教育学一级学科，心理学一级学科，含相关专业的专业学位", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "限男性", "risks": [{"text": "限男性", "level": "danger"}], "extra": {"examCategory": "B类", "interviewRatio": "3:1", "intro": "", "phone": "0533-6260053"}, "note": "省属监狱相关职位其他要求，详见2026年度山东省司法行政机关考试录用公务员（人民警察）简章。", "id": "GW-47"}, {"code": "13730043013000003", "examType": "省考", "province": "山东", "city": "聊城市东昌府区", "org": "山东省聊城监狱", "position": "狱政管理职位", "recruitCount": 1, "education": "大学本科以上", "eduLevel": ["本科", "硕士"], "major": "法学类（不含知识产权、国际经贸规则、国际法专业），社会学类（不含女性学、家政学专业），公安学类 / 法学一级学科，社会学一级学科，公安学一级学科，含相关专业的专业学位", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "限男性", "risks": [{"text": "限男性", "level": "danger"}], "extra": {"examCategory": "B类", "interviewRatio": "3:1", "intro": "", "phone": "0635-8529818"}, "note": "省属监狱相关职位其他要求，详见2026年度山东省司法行政机关考试录用公务员（人民警察）简章。", "id": "GW-48"}, {"code": "13730043016000003", "examType": "省考", "province": "山东", "city": "济宁市邹城市", "org": "山东省邹城监狱", "position": "狱政管理职位", "recruitCount": 2, "education": "大学本科以上", "eduLevel": ["本科", "硕士"], "major": "法学类，公安学类 / 法学一级学科，公安学一级学科，含相关专业的专业学位", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "限男性", "risks": [{"text": "限男性", "level": "danger"}], "extra": {"examCategory": "B类", "interviewRatio": "3:1", "intro": "", "phone": "0537-3135005"}, "note": "省属监狱相关职位其他要求，详见2026年度山东省司法行政机关考试录用公务员（人民警察）简章。", "id": "GW-49"}, {"code": "43203001", "examType": "省考", "province": "四川", "city": "攀枝花市", "org": "攀枝花市市级公安机关", "position": "执法勤务（一）", "recruitCount": 1, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "本科：英语、德语、日语、波斯语、印度尼西亚语、柬埔寨语、老挝语、缅甸语、马来语、泰语、乌尔都语、越南语、葡萄牙语 研究生：外国语言文学、翻译", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "限女性", "risks": [{"text": "限女性", "level": "warn"}, {"text": "需体能测评", "level": "danger"}], "extra": {"examCategory": "行政执法类", "interviewRatio": "3:1", "intro": "主要从事执法勤务等有关工作", "phone": "0812-3323733/3323703"}, "note": "限女性；市公安局业务科队；需开展体能测评", "id": "GW-50"}, {"code": "26102008", "examType": "省考", "province": "四川", "city": "自贡市", "org": "自贡市人力资源和社会保障局", "position": "社会服务", "recruitCount": 3, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "本科：统计学类、工商管理类、公共管理类、经济学类 研究生：统计学、应用统计、工商管理（学）、国际商务、资产评估、审计（学）、会计（学）、公共管理（学）、理论经济学、应用经济学、金融", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "不限", "risks": [], "extra": {"examCategory": "省市综合管理类", "interviewRatio": "3:1", "intro": "主要从事社保经办管理、公共就业创业等有关工作", "phone": "0813-8108368"}, "note": "参照管理单位；市就业创业促进中心2名，市社会保险事务中心1名", "id": "GW-51"}, {"code": "26202033", "examType": "省考", "province": "四川", "city": "自贡市", "org": "自贡市自流井区", "position": "综合执法（二）", "recruitCount": 2, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "本科：法学类、计算机类、电子信息类、土木类、水利类、建筑类、环境科学与工程类、安全科学与工程类 研究生：不限", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "限女性", "risks": [{"text": "限女性", "level": "warn"}], "extra": {"examCategory": "行政执法类", "interviewRatio": "3:1", "intro": "主要从事综合行政一线执法等有关工作", "phone": "0813-8232278"}, "note": "限女性；参照管理单位", "id": "GW-52"}, {"code": "26302058", "examType": "省考", "province": "四川", "city": "自贡市", "org": "自贡市沿滩区", "position": "财务管理", "recruitCount": 1, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "本科：会计学、财务会计教育、财务管理、审计学、财政学 研究生：会计（学）、财务管理、审计（学）、财政学", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "不限", "risks": [], "extra": {"examCategory": "县乡综合管理类", "interviewRatio": "3:1", "intro": "主要从事财务会计等有关工作", "phone": "0813-5538290"}, "note": "参照管理单位", "id": "GW-53"}, {"code": "26302083", "examType": "省考", "province": "四川", "city": "自贡市", "org": "富顺县", "position": "财务管理", "recruitCount": 2, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "本科：财政学类、经济学类、金融学类、统计学类、经济与贸易类、会计学、审计学、财务管理、财务会计教育 研究生：不限", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "限女性", "risks": [{"text": "限女性", "level": "warn"}], "extra": {"examCategory": "县乡综合管理类", "interviewRatio": "3:1", "intro": "主要从事经济、财务、统计等有关工作", "phone": "0813-7205000"}, "note": "限女性；参照管理单位；县供销合作社联合社、县农村合作经济经营管理站各1名", "id": "GW-54"}, {"code": "26108001", "examType": "省考", "province": "四川", "city": "遂宁市", "org": "遂宁市交通运输局", "position": "综合管理", "recruitCount": 2, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "本科：交通运输类、海洋工程类 、机械类、 材料类 研究生：交通运输工程、交通运输、船舶与海洋工程、机械工程、机械、材料科学与工程、冶金工程、材料与化工、纳米科学与工程", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "不限", "risks": [], "extra": {"examCategory": "省市综合管理类", "interviewRatio": "3:1", "intro": "主要从事交通运输行业管理等有关工作", "phone": "0825-2332815"}, "note": "无；参照管理单位", "id": "GW-55"}, {"code": "26308026", "examType": "省考", "province": "四川", "city": "遂宁市", "org": "遂宁市街道办事处", "position": "综合管理", "recruitCount": 2, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "不限", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "限女性", "risks": [{"text": "限女性", "level": "warn"}], "extra": {"examCategory": "县乡综合管理类", "interviewRatio": "3:1", "intro": "主要从事综合性事务等有关工作", "phone": "0825-2989391"}, "note": "限女性；射洪市太和街道、大英县盐井街道各1名", "id": "GW-56"}, {"code": "26308051", "examType": "省考", "province": "四川", "city": "遂宁市", "org": "遂宁市安居区", "position": "动物卫生监督", "recruitCount": 1, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "本科：动物生产类、动物医学类 研究生：畜牧（学）、兽医（学）", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "不限", "risks": [], "extra": {"examCategory": "县乡综合管理类", "interviewRatio": "3:1", "intro": "主要从事动物卫生监督管理等有关工作", "phone": "0825-8669885"}, "note": "无；参照管理单位", "id": "GW-57"}, {"code": "26308076", "examType": "省考", "province": "四川", "city": "遂宁市", "org": "蓬溪县", "position": "综合管理", "recruitCount": 3, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "本科：会计学、财务管理、人力资源管理、劳动关系、创业管理、审计学、中国语言文学类、财务会计教育 研究生：工商管理（学）、国际商务、资产评估、审计、会计、中国语言文学、国际中文教育、", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "不限", "risks": [], "extra": {"examCategory": "县乡综合管理类", "interviewRatio": "3:1", "intro": "主要从事财务管理、综合性事务等有关工作", "phone": "0825-5425996"}, "note": "无；参照管理单位；蓬溪县就业创业促进中心、蓬溪县防汛抗旱事务中心、蓬溪县医疗保障事务中心各1名", "id": "GW-58"}, {"code": "31208008", "examType": "省考", "province": "四川", "city": "遂宁市", "org": "遂宁市县（市、区）司法局", "position": "司法助理员（四）", "recruitCount": 1, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "本科：法学类 研究生：法学、法律、纪检监察学、知识产权", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "限女性", "risks": [{"text": "限女性", "level": "warn"}, {"text": "须法考证书", "level": "danger"}], "extra": {"examCategory": "行政执法类", "interviewRatio": "3:1", "intro": "主要从事社区矫正、人民调解、安置帮教、法律服务等工作", "phone": "0825-7810373"}, "note": "限女性；取得A类《法律职业资格证书》的不限专业；大英县司法局1名", "id": "GW-59"}, {"code": "26212013", "examType": "省考", "province": "四川", "city": "达州市", "org": "达州市市场监督管理局", "position": "法制审核", "recruitCount": 1, "education": "本科及以上", "eduLevel": ["本科", "硕士"], "major": "本科：法学类、计算机类 研究生：法学、法律、纪检监察学、知识产权、计算机科学与技术、软件工程、网络空间安全、智能科学与技术", "political": "不限", "freshOnly": false, "workYears": "无限制", "gender": "不限", "risks": [], "extra": {"examCategory": "行政执法类", "interviewRatio": "3:1", "intro": "主要从事行政执法案件内部审核、法制信息化建设等有关工作", "phone": "0818-3091145"}, "note": "参照管理单位", "id": "GW-60"}];
+
+    let mockBatches = [
+      { id: "B1", name: "中央机关及其直属机构2026年度招考简章(3).xls", type: "国考", rows: 18420, time: "2026-12-03 10:15", status: "已生效" },
+      { id: "B2", name: "2026年广东省考试录用公务员职位表 (1).xls", type: "省考", rows: 12350, time: "2026-12-03 10:22", status: "已生效" },
+      { id: "B3", name: "2026江苏省考职位表.xlsx", type: "省考", rows: 9410, time: "2026-12-03 10:28", status: "已生效" },
+      { id: "B4", name: "2026四川省考职位表汇总表(1).xlsx", type: "省考", rows: 7890, time: "2026-12-03 10:35", status: "已生效" },
+      { id: "B5", name: "山东.xlsx", type: "省考", rows: 8620, time: "2026-12-03 10:41", status: "已生效" }
+    ];
+
+    const PAGE_SIZE = 12;
+    let currentFiltered = [...MOCK_JOBS];
+    let currentPage = 1;
+    let uploadDemoClicked = false;
+
+    function switchModule(moduleId, el) {
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      el.classList.add("active");
+      if (moduleId === "job-select") {
+        document.getElementById("topbar-job").classList.remove("hidden");
+        document.getElementById("module-job-select").classList.remove("hidden");
+        document.getElementById("module-placeholder").classList.add("hidden");
+      } else {
+        document.getElementById("topbar-job").classList.add("hidden");
+        document.getElementById("module-job-select").classList.add("hidden");
+        document.getElementById("module-placeholder").classList.remove("hidden");
+        document.getElementById("placeholder-title").textContent =
+          moduleId === "placeholder-1" ? "扩展占位 1" : "扩展占位 2";
+      }
+    }
+
+    function backToJobSelect() {
+      switchModule("job-select", document.querySelector('.nav-item[data-module="job-select"]'));
+    }
+
+    function switchTab(tab) {
+      document.getElementById("tab-btn-search").classList.toggle("active", tab === "search");
+      document.getElementById("tab-btn-ingest").classList.toggle("active", tab === "ingest");
+      document.getElementById("tab-search").classList.toggle("hidden", tab !== "search");
+      document.getElementById("tab-ingest").classList.toggle("hidden", tab !== "ingest");
+      if (tab === "ingest") renderBatches();
+    }
+
+    function runFilter(showToastMsg = false) {
+      const examType = document.getElementById("f-examType").value;
+      const province = document.getElementById("f-province").value;
+      const education = document.getElementById("f-education").value;
+      const majorKw = document.getElementById("f-major").value.trim().toLowerCase();
+      const political = document.getElementById("f-political").value;
+      const fresh = document.getElementById("f-fresh").value;
+      const workYears = document.getElementById("f-workYears").value;
+      const gender = document.getElementById("f-gender").value;
+
+      currentFiltered = MOCK_JOBS.filter(j => {
+        if (examType && j.examType !== examType) return false;
+        if (province && j.province !== province) return false;
+        if (education && !j.eduLevel.includes(education)) return false;
+        if (majorKw) {
+          const m = (j.major || "").toLowerCase();
+          if (!m.includes(majorKw) && !m.includes("不限")) return false;
+        }
+        if (political === "群众可报" && j.political !== "不限") return false;
+        if (political === "中共党员" && j.political !== "中共党员") return false;
+        if (fresh === "仅限应届" && !j.freshOnly) return false;
+        if (fresh === "不限应届" && j.freshOnly) return false;
+        if (workYears && j.workYears !== workYears) return false;
+        if (gender && j.gender !== gender) return false;
+        return true;
+      });
+
+      currentPage = 1;
+      document.getElementById("result-count").textContent = currentFiltered.length;
+      renderTable();
+      if (showToastMsg) showToast(`筛选完成，共找到 ${currentFiltered.length} 个岗位`);
+    }
+
+    function resetFilters() {
+      ["f-examType", "f-province", "f-education", "f-major", "f-political", "f-fresh", "f-workYears", "f-gender"]
+        .forEach(id => document.getElementById(id).value = "");
+      runFilter();
+      showToast("已重置筛选条件");
+    }
+
+    function changePage(delta) {
+      const totalPages = Math.max(1, Math.ceil(currentFiltered.length / PAGE_SIZE));
+      currentPage = Math.min(totalPages, Math.max(1, currentPage + delta));
+      renderTable();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("job-tbody");
+      const totalPages = Math.max(1, Math.ceil(currentFiltered.length / PAGE_SIZE));
+      document.getElementById("page-info").textContent = `第 ${currentPage} / ${totalPages} 页`;
+      document.getElementById("btn-prev").disabled = currentPage <= 1;
+      document.getElementById("btn-next").disabled = currentPage >= totalPages;
+
+      if (!currentFiltered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">没有符合条件的岗位，请放宽部分筛选条件再试。</td></tr>`;
+        return;
+      }
+
+      const slice = currentFiltered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+      tbody.innerHTML = slice.map(j => `
+        <tr onclick="openDrawer('${j.id}')">
+          <td>
+            <div style="font-weight:600;">${j.province}</div>
+            <div class="sub-text">${j.examType} · ${j.city}</div>
+          </td>
+          <td>
+            <div class="org-name">${j.org}</div>
+            <div class="pos-name">${j.position}</div>
+          </td>
+          <td><strong style="color:var(--primary);">${j.recruitCount}</strong> 人</td>
+          <td>
+            <div style="font-weight:500;">${j.education}</div>
+            <div class="sub-text" title="${j.major}">${j.major.length > 36 ? j.major.slice(0, 36) + "…" : j.major}</div>
+          </td>
+          <td>
+            <div>${j.political === "中共党员" ? "中共党员" : "政治面貌不限"}</div>
+            <div class="sub-text">${j.freshOnly ? "仅限应届" : "不限应届"} · 基层:${j.workYears}</div>
+          </td>
+          <td>
+            <div class="risk-tags">
+              ${j.risks.length ? j.risks.map(r => `<span class="tag-${r.level}">${r.text}</span>`).join("") : '<span class="tag-neutral">无明显限制</span>'}
+            </div>
+          </td>
+          <td>
+            <button class="btn btn-default btn-sm" onclick="event.stopPropagation(); openDrawer('${j.id}')">详情</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function scrollToAIAndRun() {
+      document.getElementById("ai-section").scrollIntoView({ behavior: "smooth", block: "center" });
+      runAIRecommend();
+    }
+
+    function runAIRecommend() {
+      const area = document.getElementById("ai-result-area");
+      if (!currentFiltered.length) {
+        area.innerHTML = `<div class="empty-state">当前没有符合条件的岗位，请先放宽上方筛选条件。</div>`;
+        return;
+      }
+
+      const pref = document.getElementById("ai-pref").value.trim();
+      area.innerHTML = `<div style="padding:18px; text-align:center; color:var(--primary); font-size:13.5px;">⏳ 正在结合学员偏好分析上方 ${currentFiltered.length} 个岗位…</div>`;
+
+      setTimeout(() => {
+        const scored = currentFiltered.map(j => {
+          let score = j.recruitCount * 6;
+          const noteAll = j.note + j.risks.map(r => r.text).join(" ");
+          if (pref.includes("女") && j.gender === "限男性") score -= 60;
+          if (pref.includes("男") && j.gender === "限女性") score -= 60;
+          if (pref.includes("出差") && noteAll.includes("出差")) score -= 28;
+          if (pref.includes("夜班") && noteAll.includes("夜班")) score -= 28;
+          if (pref.includes("城市") && /北京|上海|广州|深圳|南京|济南|成都|杭州/.test(j.city)) score += 18;
+          if (pref.includes("稳妥") && j.recruitCount >= 3) score += 15;
+          return { job: j, score };
+        }).sort((a, b) => b.score - a.score);
+
+        const top3 = scored.slice(0, 3).map(s => s.job);
+        const rankLabels = [
+          { cls: "rank-1", text: "推荐 Top 1 · 首选" },
+          { cls: "rank-2", text: "推荐 Top 2 · 备选" },
+          { cls: "rank-3", text: "推荐 Top 3 · 参考" }
+        ];
+
+        area.innerHTML = `
+          <div class="ai-cards">
+            ${top3.map((j, idx) => `
+              <div class="ai-card">
+                <div><span class="rank-badge ${rankLabels[idx].cls}">${rankLabels[idx].text}</span></div>
+                <div>
+                  <div style="font-size:14.5px; font-weight:600; color:var(--text-main);">${j.org}</div>
+                  <div style="font-size:13px; color:var(--text-secondary); margin-top:2px;">${j.position}</div>
+                  <div class="sub-text">${j.examType} · ${j.province} ${j.city} · 招 <strong>${j.recruitCount}</strong> 人</div>
+                </div>
+                <div>
+                  <div class="ai-section-label">推荐理由</div>
+                  <div class="ai-reason">${buildReason(j, pref)}</div>
+                </div>
+                <div>
+                  <div class="ai-section-label">注意事项</div>
+                  <div class="ai-risk">${buildRiskWarn(j)}</div>
+                </div>
+                <div class="ai-card-footer">
+                  <button class="btn btn-default btn-sm" onclick="openDrawer('${j.id}')">查看详情</button>
+                  <button class="btn btn-primary btn-sm" onclick="copyAdvice('${j.id}', ${idx + 1}, this)">📋 一键复制给学员</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }, 500);
+    }
+
+    function buildReason(j, pref) {
+      const parts = [];
+      if (j.recruitCount >= 3) parts.push(`招录 ${j.recruitCount} 人，进面机会相对更高`);
+      else parts.push(`工作地点在${j.city}，完全符合硬性报考条件`);
+      if (!j.note.includes("出差") && !j.note.includes("夜班")) parts.push("未标注频繁出差或夜班要求");
+      if (j.political === "不限" && j.workYears === "无限制") parts.push("政治面貌和基层年限均无限制");
+      if (pref) parts.push(`较符合“${pref.slice(0, 16)}${pref.length > 16 ? "…" : ""}”的需求`);
+      return parts.join("；") + "。";
+    }
+
+    function buildRiskWarn(j) {
+      if (!j.risks.length) return "暂无明显限制备注，建议报名前核对专业代码。";
+      return `重点留意：${j.risks.map(r => r.text).join("、")}。${j.note.slice(0, 52)}${j.note.length > 52 ? "…" : ""}`;
+    }
+
+    // 兼容局域网 HTTP / 本地双击 file:// / 手机浏览器的三层可靠复制
+    function copyTextSafely(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text).then(() => true).catch(() => fallbackCopy(text));
+      }
+      return Promise.resolve(fallbackCopy(text));
+    }
+
+    function fallbackCopy(text) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function copyAdvice(jobId, rank, btnEl) {
+      const j = MOCK_JOBS.find(x => x.id === jobId);
+      if (!j) return;
+      const pref = document.getElementById("ai-pref").value.trim();
+      const text = [
+        `【2026 选岗推荐${rank ? " Top " + rank : ""}】`,
+        `招录机关：${j.org}`,
+        `招考职位：${j.position}（${j.examType} · ${j.province} ${j.city}）`,
+        `招录人数：${j.recruitCount} 人 | 学历要求：${j.education}`,
+        `推荐理由：${buildReason(j, pref)}`,
+        `注意事项：${buildRiskWarn(j)}`,
+        j.extra.phone ? `咨询电话：${j.extra.phone}` : ""
+      ].filter(Boolean).join("\n");
+
+      copyTextSafely(text).then(ok => {
+        if (ok) {
+          showToast("✓ 已复制推荐话术，可直接粘贴发给学员！");
+          if (btnEl) {
+            const oldText = btnEl.textContent;
+            btnEl.textContent = "✓ 已复制";
+            setTimeout(() => { btnEl.textContent = oldText; }, 1800);
+          }
+        } else {
+          document.getElementById("copy-modal-text").value = text;
+          document.getElementById("copy-modal").classList.add("open");
+          document.getElementById("copy-modal-text").select();
+        }
+      });
+    }
+
+    function closeCopyModal() {
+      document.getElementById("copy-modal").classList.remove("open");
+    }
+
+    function exportCSV() {
+      if (!currentFiltered.length) {
+        showToast("当前没有可导出的岗位");
+        return;
+      }
+      const headers = ["职位代码", "考试类型", "省份", "地区", "招录机关", "职位名称", "招录人数", "学历", "专业要求", "政治面貌", "基层年限", "完整备注"];
+      const rows = currentFiltered.map(j => [
+        j.code, j.examType, j.province, j.city, j.org, j.position,
+        j.recruitCount, j.education, j.major, j.political, j.workYears, j.note
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+      const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `2026选岗筛选结果_${currentFiltered.length}条.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`已导出 ${currentFiltered.length} 条岗位表格`);
+    }
+
+    function openDrawer(jobId) {
+      const j = MOCK_JOBS.find(x => x.id === jobId);
+      if (!j) return;
+      document.getElementById("d-code").textContent = `${j.examType} · 职位代码 ${j.code || "无"}`;
+      document.getElementById("d-title").textContent = j.position;
+      document.getElementById("d-org").textContent = `${j.org}（${j.province} · ${j.city}）`;
+      document.getElementById("d-risks").innerHTML = j.risks.length
+        ? j.risks.map(r => `<span class="tag-${r.level}">${r.text}</span>`).join("")
+        : '<span class="tag-neutral">无明显限制</span>';
+      document.getElementById("d-kv").innerHTML = `
+        <div class="detail-k">招录人数</div><div class="detail-v"><strong>${j.recruitCount}</strong> 人</div>
+        <div class="detail-k">学历要求</div><div class="detail-v">${j.education}</div>
+        <div class="detail-k">专业要求</div><div class="detail-v">${j.major}</div>
+        <div class="detail-k">政治面貌</div><div class="detail-v">${j.political}</div>
+        <div class="detail-k">应届生要求</div><div class="detail-v">${j.freshOnly ? "仅限应届生" : "不限应届"}</div>
+        <div class="detail-k">基层工作年限</div><div class="detail-v">${j.workYears}</div>
+        <div class="detail-k">性别要求</div><div class="detail-v">${j.gender}</div>
+        <div class="detail-k">考试类别</div><div class="detail-v">${j.extra.examCategory || "-"}</div>
+        <div class="detail-k">面试比例</div><div class="detail-v">${j.extra.interviewRatio || "-"}</div>
+        <div class="detail-k">职位简介</div><div class="detail-v">${j.extra.intro || "-"}</div>
+        <div class="detail-k">咨询电话</div><div class="detail-v">${j.extra.phone || "-"}</div>
+      `;
+      document.getElementById("d-note").textContent = j.note;
+      const copyBtn = document.getElementById("d-copy-btn");
+      copyBtn.onclick = () => copyAdvice(j.id, null, copyBtn);
+      document.getElementById("drawer-mask").classList.add("open");
+    }
+
+    function closeDrawer() {
+      document.getElementById("drawer-mask").classList.remove("open");
+    }
+
+    function renderBatches() {
+      document.getElementById("batch-tbody").innerHTML = mockBatches.map(b => `
+        <tr>
+          <td><strong>${b.name}</strong></td>
+          <td><span class="pill-blue">${b.type}</span></td>
+          <td>${b.rows.toLocaleString()} 条</td>
+          <td style="color:var(--text-secondary);">${b.time}</td>
+          <td><span class="pill-success">${b.status}</span></td>
+          <td>
+            <button class="btn btn-danger-soft btn-sm" onclick="deleteBatch('${b.id}')">删除整批</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function simulateUpload() {
+      if (uploadDemoClicked) {
+        showToast("该职位表已经上传过了，已自动拦截重复导入");
+        return;
+      }
+      uploadDemoClicked = true;
+      mockBatches.unshift({
+        id: "B6",
+        name: "2026年浙江省公务员招考职位表.xls",
+        type: "省考",
+        rows: 6540,
+        time: "刚刚",
+        status: "已生效"
+      });
+      renderBatches();
+      showToast("上传成功，已新增 6,540 条岗位（再次点击可体验防重复拦截）");
+    }
+
+    function deleteBatch(id) {
+      const target = mockBatches.find(b => b.id === id);
+      if (!target) return;
+      if (!confirm(`确认删除【${target.name}】及其全部 ${target.rows.toLocaleString()} 条岗位吗？`)) return;
+      mockBatches = mockBatches.filter(b => b.id !== id);
+      renderBatches();
+      showToast("已删除该批次全部岗位");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    renderTable();
+  </script>
+</body>
+</html>
