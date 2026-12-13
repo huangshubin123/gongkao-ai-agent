@@ -261,6 +261,16 @@
       border-color: var(--primary);
       box-shadow: 0 0 0 2px rgba(51, 112, 255, 0.14);
     }
+    .field-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .field select:disabled {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
 
     .filter-actions {
       display: flex;
@@ -343,6 +353,43 @@
     tbody tr:last-child td { border-bottom: none; }
     tbody tr { transition: background 0.12s; cursor: pointer; }
     tbody tr:hover { background: #f8faff; }
+    tbody tr.row-selected { background: #f2f6ff; }
+    tbody tr.row-selected:hover { background: #e8f0ff; }
+    .check-cell { text-align: center; vertical-align: middle !important; }
+    .row-checkbox, #check-all-page {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      vertical-align: middle;
+    }
+    .selected-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12.5px;
+      padding: 2px 10px;
+      border-radius: 99px;
+      font-weight: 500;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 0;
+    }
+    .btn-export-selected {
+      background: var(--primary-soft);
+      border-color: #adc6ff;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-export-selected:hover { background: #e0ebff; }
 
     .org-name { font-weight: 600; color: var(--text-main); }
     .pos-name { color: var(--text-secondary); font-size: 12.5px; margin-top: 2px; }
@@ -637,29 +684,34 @@
             <div class="filter-grid">
               <div class="field">
                 <label>考试类型</label>
-                <select id="f-examType" onchange="runFilter()">
+                <select id="f-examType" onchange="onExamTypeChange()">
                   <option value="">全部</option>
                   <option value="国考">国考</option>
                   <option value="省考">省考</option>
                 </select>
               </div>
               <div class="field">
-                <label>意向地区</label>
-                <select id="f-province" onchange="runFilter()">
-                  <option value="">全部地区</option>
-                  <option value="内蒙古">内蒙古</option>
-                  <option value="北京">北京</option>
-                  <option value="四川">四川</option>
-                  <option value="山东">山东</option>
-                  <option value="广东">广东</option>
-                  <option value="新疆">新疆</option>
-                  <option value="江苏">江苏</option>
-                  <option value="河北">河北</option>
-                  <option value="湖北">湖北</option>
-                  <option value="湖南">湖南</option>
-                  <option value="甘肃">甘肃</option>
-                  <option value="重庆">重庆</option>
-                </select>
+                <label>意向地区（省 / 市）</label>
+                <div class="field-pair">
+                  <select id="f-province" onchange="onProvinceChange()">
+                    <option value="">全部省份</option>
+                    <option value="内蒙古">内蒙古</option>
+                    <option value="北京">北京</option>
+                    <option value="四川">四川</option>
+                    <option value="山东">山东</option>
+                    <option value="广东">广东</option>
+                    <option value="新疆">新疆</option>
+                    <option value="江苏">江苏</option>
+                    <option value="河北">河北</option>
+                    <option value="湖北">湖北</option>
+                    <option value="湖南">湖南</option>
+                    <option value="甘肃">甘肃</option>
+                    <option value="重庆">重庆</option>
+                  </select>
+                  <select id="f-city" onchange="runFilter()" disabled>
+                    <option value="">请先选省份</option>
+                  </select>
+                </div>
               </div>
               <div class="field">
                 <label>学历</label>
@@ -717,9 +769,15 @@
 
           <div class="card">
             <div class="result-bar">
-              <div class="count-text">共找到 <strong id="result-count">60</strong> 个符合条件的岗位</div>
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <div class="count-text">共找到 <strong id="result-count">60</strong> 个符合条件的岗位</div>
+                <span class="selected-badge hidden" id="selected-badge">
+                  已选 <strong id="selected-count">0</strong> 个
+                  <button type="button" class="link-btn" onclick="clearSelection()">清空已选</button>
+                </span>
+              </div>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button class="btn btn-default" onclick="exportCSV()">📥 导出表格</button>
+                <button class="btn btn-default" id="btn-export-csv" onclick="exportCSV()">📥 导出全部</button>
                 <button class="btn btn-ai" onclick="scrollToAIAndRun()">✨ AI 推荐 Top 3</button>
               </div>
             </div>
@@ -728,6 +786,9 @@
               <table>
                 <thead>
                   <tr>
+                    <th style="width:42px; text-align:center;">
+                      <input type="checkbox" id="check-all-page" title="全选/取消本页" onchange="toggleSelectAllPage(this.checked)" />
+                    </th>
                     <th style="width:110px;">考试 / 地区</th>
                     <th style="width:230px;">招录机关与职位</th>
                     <th style="width:62px;">人数</th>
@@ -897,6 +958,7 @@
     const PAGE_SIZE = 12;
     let currentFiltered = [...MOCK_JOBS];
     let currentPage = 1;
+    const selectedJobIds = new Set();
     let batchSeq = 6;
 
     function switchModule(moduleId, el) {
@@ -927,9 +989,75 @@
       if (tab === "ingest") renderBatches();
     }
 
+    function normalizeCity(job) {
+      let raw = String(job.city || "").trim();
+      if (!raw) return "全省/未细化";
+      raw = raw.replace(/^(内蒙古自治区|新疆维吾尔自治区|广西壮族自治区|宁夏回族自治区|西藏自治区|[^省]+省)/, "");
+      if (!raw) return "全省/未细化";
+      if (raw === "常州经开区" || raw === "溧阳市") return "常州市";
+      const cityMatch = raw.match(/^(.+?市)/);
+      if (cityMatch) return cityMatch[1];
+      if (/(地区|自治州|盟)$/.test(raw)) return raw;
+      return raw + "市";
+    }
+
+    function updateCityOptions(keepCurrent = false) {
+      const examType = document.getElementById("f-examType").value;
+      const province = document.getElementById("f-province").value;
+      const citySelect = document.getElementById("f-city");
+      const prevCity = keepCurrent ? citySelect.value : "";
+
+      if (!province) {
+        citySelect.innerHTML = '<option value="">请先选省份</option>';
+        citySelect.value = "";
+        citySelect.disabled = true;
+        return;
+      }
+
+      const countMap = new Map();
+      MOCK_JOBS.forEach(j => {
+        if (examType && j.examType !== examType) return;
+        if (j.province !== province) return;
+        const c = normalizeCity(j);
+        countMap.set(c, (countMap.get(c) || 0) + 1);
+      });
+
+      const cities = Array.from(countMap.keys()).sort((a, b) => {
+        if (a === "全省/未细化") return 1;
+        if (b === "全省/未细化") return -1;
+        const diff = countMap.get(b) - countMap.get(a);
+        return diff !== 0 ? diff : a.localeCompare(b, "zh-CN");
+      });
+
+      if (!cities.length) {
+        citySelect.innerHTML = '<option value="">该条件下无城市</option>';
+        citySelect.value = "";
+        citySelect.disabled = true;
+        return;
+      }
+
+      citySelect.innerHTML = [
+        '<option value="">全部城市</option>',
+        ...cities.map(c => `<option value="${c}">${c} (${countMap.get(c)})</option>`)
+      ].join("");
+      citySelect.disabled = false;
+      citySelect.value = keepCurrent && countMap.has(prevCity) ? prevCity : "";
+    }
+
+    function onProvinceChange() {
+      updateCityOptions(false);
+      runFilter();
+    }
+
+    function onExamTypeChange() {
+      updateCityOptions(true);
+      runFilter();
+    }
+
     function runFilter(showToastMsg = false) {
       const examType = document.getElementById("f-examType").value;
       const province = document.getElementById("f-province").value;
+      const city = document.getElementById("f-city").value;
       const education = document.getElementById("f-education").value;
       const majorKw = document.getElementById("f-major").value.trim().toLowerCase();
       const political = document.getElementById("f-political").value;
@@ -940,6 +1068,7 @@
       currentFiltered = MOCK_JOBS.filter(j => {
         if (examType && j.examType !== examType) return false;
         if (province && j.province !== province) return false;
+        if (city && normalizeCity(j) !== city) return false;
         if (education && !j.eduLevel.includes(education)) return false;
         if (majorKw) {
           const m = (j.major || "").toLowerCase();
@@ -961,8 +1090,9 @@
     }
 
     function resetFilters() {
-      ["f-examType", "f-province", "f-education", "f-major", "f-political", "f-fresh", "f-workYears", "f-gender"]
+      ["f-examType", "f-province", "f-city", "f-education", "f-major", "f-political", "f-fresh", "f-workYears", "f-gender"]
         .forEach(id => document.getElementById(id).value = "");
+      updateCityOptions(false);
       runFilter();
       showToast("已重置筛选条件");
     }
@@ -973,6 +1103,58 @@
       renderTable();
     }
 
+    function toggleSelectJob(jobId, checked) {
+      if (checked) selectedJobIds.add(jobId);
+      else selectedJobIds.delete(jobId);
+      renderTable();
+    }
+
+    function toggleSelectAllPage(checked) {
+      const slice = currentFiltered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+      slice.forEach(j => {
+        if (checked) selectedJobIds.add(j.id);
+        else selectedJobIds.delete(j.id);
+      });
+      renderTable();
+    }
+
+    function clearSelection() {
+      selectedJobIds.clear();
+      renderTable();
+      showToast("已清空已选岗位");
+    }
+
+    function syncSelectionUI() {
+      const slice = currentFiltered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+      const pageSelectedCount = slice.filter(j => selectedJobIds.has(j.id)).length;
+      const checkAllEl = document.getElementById("check-all-page");
+      if (checkAllEl) {
+        checkAllEl.disabled = slice.length === 0;
+        checkAllEl.checked = slice.length > 0 && pageSelectedCount === slice.length;
+        checkAllEl.indeterminate = pageSelectedCount > 0 && pageSelectedCount < slice.length;
+      }
+
+      const badge = document.getElementById("selected-badge");
+      const countEl = document.getElementById("selected-count");
+      const exportBtn = document.getElementById("btn-export-csv");
+      const totalSelected = selectedJobIds.size;
+
+      if (totalSelected > 0) {
+        if (countEl) countEl.textContent = totalSelected;
+        if (badge) badge.classList.remove("hidden");
+        if (exportBtn) {
+          exportBtn.textContent = `📥 导出已选 (${totalSelected})`;
+          exportBtn.classList.add("btn-export-selected");
+        }
+      } else {
+        if (badge) badge.classList.add("hidden");
+        if (exportBtn) {
+          exportBtn.textContent = "📥 导出全部";
+          exportBtn.classList.remove("btn-export-selected");
+        }
+      }
+    }
+
     function renderTable() {
       const tbody = document.getElementById("job-tbody");
       const totalPages = Math.max(1, Math.ceil(currentFiltered.length / PAGE_SIZE));
@@ -981,13 +1163,19 @@
       document.getElementById("btn-next").disabled = currentPage >= totalPages;
 
       if (!currentFiltered.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">没有符合条件的岗位，请放宽部分筛选条件再试。</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-state">没有符合条件的岗位，请放宽部分筛选条件再试。</td></tr>`;
+        syncSelectionUI();
         return;
       }
 
       const slice = currentFiltered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
-      tbody.innerHTML = slice.map(j => `
-        <tr onclick="openDrawer('${j.id}')">
+      tbody.innerHTML = slice.map(j => {
+        const isSelected = selectedJobIds.has(j.id);
+        return `
+        <tr class="${isSelected ? "row-selected" : ""}" onclick="openDrawer('${j.id}')">
+          <td class="check-cell" onclick="event.stopPropagation()">
+            <input type="checkbox" class="row-checkbox" ${isSelected ? "checked" : ""} onchange="toggleSelectJob('${j.id}', this.checked)" />
+          </td>
           <td>
             <div style="font-weight:600;">${j.province}</div>
             <div class="sub-text">${j.examType} · ${j.city}</div>
@@ -1014,7 +1202,9 @@
             <button class="btn btn-default btn-sm" onclick="event.stopPropagation(); openDrawer('${j.id}')">详情</button>
           </td>
         </tr>
-      `).join("");
+      `;
+      }).join("");
+      syncSelectionUI();
     }
 
     function scrollToAIAndRun() {
@@ -1159,12 +1349,14 @@
     }
 
     function exportCSV() {
-      if (!currentFiltered.length) {
+      const hasSelection = selectedJobIds.size > 0;
+      const targetJobs = hasSelection ? MOCK_JOBS.filter(j => selectedJobIds.has(j.id)) : currentFiltered;
+      if (!targetJobs.length) {
         showToast("当前没有可导出的岗位");
         return;
       }
       const headers = ["职位代码", "考试类型", "省份", "地区", "招录机关", "职位名称", "招录人数", "学历", "专业要求", "政治面貌", "基层年限", "完整备注"];
-      const rows = currentFiltered.map(j => [
+      const rows = targetJobs.map(j => [
         j.code, j.examType, j.province, j.city, j.org, j.position,
         j.recruitCount, j.education, j.major, j.political, j.workYears, j.note
       ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
@@ -1173,10 +1365,14 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `2026选岗筛选结果_${currentFiltered.length}条.csv`;
+      a.download = hasSelection
+        ? `2026选岗精选_${targetJobs.length}条.csv`
+        : `2026选岗筛选结果_${targetJobs.length}条.csv`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast(`已导出 ${currentFiltered.length} 条岗位表格`);
+      showToast(hasSelection
+        ? `已导出勾选的 ${targetJobs.length} 条精选岗位`
+        : `已导出全部 ${targetJobs.length} 条筛选结果`);
     }
 
     function openDrawer(jobId) {
