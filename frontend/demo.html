@@ -226,7 +226,7 @@
 
     .filter-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px 14px;
     }
     @media (max-width: 1080px) { .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -235,6 +235,7 @@
       .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border-light); padding: 12px; }
       .brand { padding-bottom: 10px; margin-bottom: 10px; }
       .content { padding: 14px; }
+      .filter-grid { grid-template-columns: 1fr; }
     }
 
     .field label {
@@ -276,10 +277,157 @@
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 10px;
       margin-top: 14px;
       padding-top: 12px;
       border-top: 1px solid var(--border-light);
+    }
+    .major-wrap { position: relative; }
+    .major-dropdown {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: var(--shadow-md);
+      max-height: 220px;
+      overflow-y: auto;
+      z-index: 30;
+    }
+    .major-option {
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .major-option:hover { background: var(--primary-soft); color: var(--primary); }
+    .major-option-meta { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; }
+    .major-hint {
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      line-height: 1.35;
+    }
+    .ms-wrap { position: relative; }
+    .ms-trigger {
+      width: 100%;
+      height: 34px;
+      padding: 0 28px 0 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-ctrl);
+      font-size: 13px;
+      color: var(--text-muted);
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      position: relative;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .ms-trigger.has-value {
+      color: var(--text-main);
+      border-color: #adc6ff;
+      background: #fafcff;
+    }
+    .ms-trigger.open {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(51, 112, 255, 0.14);
+    }
+    .ms-trigger-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .ms-arrow {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 11px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .ms-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      min-width: 180px;
+      max-height: 280px;
+      overflow-y: auto;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: var(--shadow-md);
+      z-index: 35;
+      padding: 6px 0;
+    }
+    .ms-menu-head {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 4px 10px 6px;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .ms-menu-actions { display: flex; gap: 10px; }
+    .ms-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-main);
+      user-select: none;
+    }
+    .ms-option:hover { background: var(--primary-soft); color: var(--primary); }
+    .ms-option input {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
+      flex-shrink: 0;
+    }
+    .major-sub-row {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+    .major-include-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      user-select: none;
+      color: var(--text-secondary);
+    }
+    .major-include-toggle input {
+      width: 13px;
+      height: 13px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
     }
 
     .btn {
@@ -684,11 +832,15 @@
             <div class="filter-grid">
               <div class="field">
                 <label>考试类型</label>
-                <select id="f-examType" onchange="onExamTypeChange()">
-                  <option value="">全部</option>
-                  <option value="国考">国考</option>
-                  <option value="省考">省考</option>
-                </select>
+                <div class="ms-wrap" id="ms-examType"></div>
+              </div>
+              <div class="field">
+                <label>学历</label>
+                <div class="ms-wrap" id="ms-education"></div>
+              </div>
+              <div class="field">
+                <label>学位</label>
+                <div class="ms-wrap" id="ms-degree"></div>
               </div>
               <div class="field">
                 <label>意向地区（省 / 市）</label>
@@ -714,56 +866,48 @@
                 </div>
               </div>
               <div class="field">
-                <label>学历</label>
-                <select id="f-education" onchange="runFilter()">
-                  <option value="">全部</option>
-                  <option value="大专">大专可报</option>
-                  <option value="本科">本科可报</option>
-                  <option value="硕士">硕士可报</option>
-                </select>
+                <label>性别</label>
+                <div class="ms-wrap" id="ms-gender"></div>
               </div>
               <div class="field">
-                <label>专业关键词</label>
-                <input id="f-major" type="text" placeholder="如：计算机、法学、会计、中文" oninput="runFilter()" />
+                <label>专业</label>
+                <div class="major-wrap">
+                  <input
+                    id="f-major"
+                    type="text"
+                    autocomplete="off"
+                    placeholder="输入专业，如：计算机科学与技术、法学"
+                    onfocus="openMajorDropdown()"
+                    oninput="onMajorInput()"
+                  />
+                  <div id="major-dropdown" class="major-dropdown hidden"></div>
+                </div>
+                <div class="major-sub-row">
+                  <label class="major-include-toggle">
+                    <input type="checkbox" id="f-major-include-unlimited" checked onchange="runFilter()" />
+                    <span>含“不限专业”</span>
+                  </label>
+                </div>
+                <div id="major-hint" class="major-hint hidden"></div>
+              </div>
+              <div class="field">
+                <label>报考身份</label>
+                <div class="ms-wrap" id="ms-identity"></div>
               </div>
               <div class="field">
                 <label>政治面貌</label>
-                <select id="f-political" onchange="runFilter()">
-                  <option value="">全部</option>
-                  <option value="群众可报">不限（群众可报）</option>
-                  <option value="中共党员">中共党员</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>应届生要求</label>
-                <select id="f-fresh" onchange="runFilter()">
-                  <option value="">全部</option>
-                  <option value="仅限应届">仅限应届生</option>
-                  <option value="不限应届">往届可报</option>
-                </select>
+                <div class="ms-wrap" id="ms-political"></div>
               </div>
               <div class="field">
                 <label>基层工作年限</label>
-                <select id="f-workYears" onchange="runFilter()">
-                  <option value="">全部</option>
-                  <option value="无限制">无限制</option>
-                  <option value="2年">2年及以上</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>性别限制</label>
-                <select id="f-gender" onchange="runFilter()">
-                  <option value="">全部</option>
-                  <option value="不限">不限</option>
-                  <option value="限男性">限男性</option>
-                  <option value="限女性">限女性</option>
-                </select>
+                <div class="ms-wrap" id="ms-workYears"></div>
               </div>
             </div>
 
             <div class="filter-actions">
-              <button class="btn btn-default" onclick="resetFilters()">重置</button>
-              <button class="btn btn-primary" onclick="runFilter(true)">筛选</button>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-default" onclick="resetFilters()">重置</button>
+              </div>
             </div>
           </div>
 
@@ -1002,7 +1146,7 @@
     }
 
     function updateCityOptions(keepCurrent = false) {
-      const examType = document.getElementById("f-examType").value;
+      const examState = getMultiState("ms-examType");
       const province = document.getElementById("f-province").value;
       const citySelect = document.getElementById("f-city");
       const prevCity = keepCurrent ? citySelect.value : "";
@@ -1016,7 +1160,7 @@
 
       const countMap = new Map();
       MOCK_JOBS.forEach(j => {
-        if (examType && j.examType !== examType) return;
+        if (!examState.isAll && !examState.selected.includes(j.examType)) return;
         if (j.province !== province) return;
         const c = normalizeCity(j);
         countMap.set(c, (countMap.get(c) || 0) + 1);
@@ -1049,49 +1193,497 @@
       runFilter();
     }
 
-    function onExamTypeChange() {
-      updateCityOptions(true);
+    const MULTI_FILTER_CONFIG = {
+      "ms-education": {
+        placeholder: "全部",
+        options: [
+          "高中/中专及以上",
+          "大专及以上",
+          "仅限大专",
+          "本科及以上",
+          "仅限本科",
+          "本科或硕士",
+          "硕士及以上",
+          "仅限硕士",
+          "博士"
+        ]
+      },
+      "ms-degree": {
+        placeholder: "全部",
+        options: [
+          "无要求",
+          "仅限学士",
+          "学士及以上",
+          "学士或硕士",
+          "仅限硕士",
+          "硕士及以上",
+          "博士"
+        ]
+      },
+      "ms-gender": {
+        placeholder: "全部",
+        options: ["不限", "限男性", "限女性"]
+      },
+      "ms-identity": {
+        placeholder: "全部",
+        options: [
+          "不限",
+          "应届生（含择业期）",
+          "当年应届生",
+          "服务基层项目人员",
+          "退役军人 / 士兵",
+          "优秀村（社区）干部"
+        ]
+      },
+      "ms-political": {
+        placeholder: "全部",
+        options: [
+          "不限",
+          "党员或共青团员",
+          "中共党员（含预备）",
+          "中共正式党员",
+          "非中共党员"
+        ]
+      },
+      "ms-workYears": {
+        placeholder: "全部",
+        options: ["无限制", "1年及以上", "2年及以上", "3年及以上", "5年及以上"]
+      },
+      "ms-examType": {
+        placeholder: "全部",
+        options: ["国考", "省考"]
+      }
+    };
+
+    function initMultiSelects() {
+      Object.entries(MULTI_FILTER_CONFIG).forEach(([id, cfg]) => {
+        const container = document.getElementById(id);
+        if (!container) return;
+        container.innerHTML = `
+          <button type="button" class="ms-trigger" onclick="toggleMultiMenu('${id}', event)">
+            <span class="ms-trigger-text">${cfg.placeholder}</span>
+            <span class="ms-arrow">▾</span>
+          </button>
+          <div class="ms-menu hidden" onclick="event.stopPropagation()">
+            <div class="ms-menu-head">
+              <div class="ms-menu-actions">
+                <button type="button" class="link-btn" onclick="selectAllMulti('${id}')">全选</button>
+                <button type="button" class="link-btn" onclick="clearMulti('${id}')">清空</button>
+              </div>
+            </div>
+            ${cfg.options.map(opt => `
+              <label class="ms-option">
+                <input type="checkbox" value="${opt}" checked onchange="onMultiOptionChange('${id}')" />
+                <span>${opt}</span>
+              </label>
+            `).join("")}
+          </div>
+        `;
+      });
+    }
+
+    function toggleMultiMenu(id, e) {
+      if (e) e.stopPropagation();
+      const wrap = document.getElementById(id);
+      if (!wrap) return;
+      const menu = wrap.querySelector(".ms-menu");
+      const trigger = wrap.querySelector(".ms-trigger");
+      const willOpen = menu.classList.contains("hidden");
+      closeAllMultiMenus(willOpen ? id : null);
+      if (willOpen) {
+        menu.classList.remove("hidden");
+        trigger.classList.add("open");
+      }
+    }
+
+    function closeAllMultiMenus(exceptId = null) {
+      Object.keys(MULTI_FILTER_CONFIG).forEach(id => {
+        if (id === exceptId) return;
+        const wrap = document.getElementById(id);
+        if (!wrap) return;
+        const menu = wrap.querySelector(".ms-menu");
+        const trigger = wrap.querySelector(".ms-trigger");
+        if (menu) menu.classList.add("hidden");
+        if (trigger) trigger.classList.remove("open");
+      });
+    }
+
+    function getMultiState(id) {
+      const wrap = document.getElementById(id);
+      const cfg = MULTI_FILTER_CONFIG[id];
+      if (!wrap || !cfg) return { selected: [], total: 0, isAll: true, isNone: false };
+      const boxes = Array.from(wrap.querySelectorAll('input[type="checkbox"]'));
+      const selected = boxes.filter(el => el.checked).map(el => el.value);
+      const total = boxes.length;
+      return {
+        selected,
+        total,
+        isAll: total > 0 && selected.length === total,
+        isNone: total > 0 && selected.length === 0
+      };
+    }
+
+    function updateMultiTrigger(id) {
+      const wrap = document.getElementById(id);
+      const cfg = MULTI_FILTER_CONFIG[id];
+      if (!wrap || !cfg) return;
+      const state = getMultiState(id);
+      const trigger = wrap.querySelector(".ms-trigger");
+      const textEl = wrap.querySelector(".ms-trigger-text");
+      if (state.isAll) {
+        textEl.textContent = cfg.placeholder;
+        trigger.classList.remove("has-value");
+      } else if (state.isNone) {
+        textEl.textContent = "未选择";
+        trigger.classList.add("has-value");
+      } else if (state.selected.length <= 2) {
+        textEl.textContent = state.selected.join("、");
+        trigger.classList.add("has-value");
+      } else {
+        textEl.textContent = `已选 ${state.selected.length} 项`;
+        trigger.classList.add("has-value");
+      }
+    }
+
+    function onMultiOptionChange(id) {
+      updateMultiTrigger(id);
+      if (id === "ms-examType") updateCityOptions(true);
       runFilter();
     }
 
-    function runFilter(showToastMsg = false) {
-      const examType = document.getElementById("f-examType").value;
+    function selectAllMulti(id) {
+      const wrap = document.getElementById(id);
+      if (!wrap) return;
+      wrap.querySelectorAll('input[type="checkbox"]').forEach(el => { el.checked = true; });
+      onMultiOptionChange(id);
+    }
+
+    function clearMulti(id) {
+      const wrap = document.getElementById(id);
+      if (!wrap) return;
+      wrap.querySelectorAll('input[type="checkbox"]').forEach(el => { el.checked = false; });
+      onMultiOptionChange(id);
+    }
+
+    const MAJOR_CATALOG = [
+      {
+        name: "不限专业",
+        code: "ALL",
+        category: "仅看专业不限",
+        discipline: "不限专业",
+        matchTokens: [],
+        isUnlimitedPick: true
+      },
+      {
+        name: "计算机科学与技术",
+        code: "080901",
+        category: "计算机类",
+        discipline: "工学",
+        matchTokens: ["计算机科学与技术", "计算机类", "计算机（网络管理）类", "计算机技术", "电子信息", "0809", "0812", "0854", "工学"]
+      },
+      {
+        name: "软件工程",
+        code: "080902",
+        category: "计算机类",
+        discipline: "工学",
+        matchTokens: ["软件工程", "计算机类", "计算机（网络管理）类", "0835", "0809", "0854", "工学"]
+      },
+      {
+        name: "法学",
+        code: "030101K",
+        category: "法学类",
+        discipline: "法学",
+        matchTokens: ["法学", "法学类", "法律类", "法律", "0301", "0351", "A0301"]
+      },
+      {
+        name: "汉语言文学",
+        code: "050101",
+        category: "中国语言文学类",
+        discipline: "文学",
+        matchTokens: ["汉语言文学", "中国语言文学类", "中国语言文学", "中文文秘类", "0501", "B050101", "A0501", "文学"]
+      },
+      {
+        name: "会计学",
+        code: "120203K",
+        category: "工商管理类",
+        discipline: "管理学",
+        matchTokens: ["会计学", "会计", "工商管理类", "工商管理", "财务财会类", "1202", "A120201", "A120206", "管理学"]
+      },
+      {
+        name: "财务管理",
+        code: "120204",
+        category: "工商管理类",
+        discipline: "管理学",
+        matchTokens: ["财务管理", "工商管理类", "工商管理", "财务财会类", "1202", "管理学"]
+      },
+      {
+        name: "审计学",
+        code: "120207",
+        category: "工商管理类",
+        discipline: "管理学",
+        matchTokens: ["审计学", "审计", "工商管理类", "工商管理", "财务财会类", "1202", "A020218", "管理学"]
+      },
+      {
+        name: "金融学",
+        code: "020301K",
+        category: "金融学类",
+        discipline: "经济学",
+        matchTokens: ["金融学", "金融学类", "经济类", "应用经济学", "经济学类", "0203", "0202", "经济学"]
+      },
+      {
+        name: "财政学",
+        code: "020201K",
+        category: "财政学类",
+        discipline: "经济学",
+        matchTokens: ["财政学", "财政学类", "经济类", "应用经济学", "经济学类", "0202", "A020203", "经济学"]
+      },
+      {
+        name: "心理学",
+        code: "071101",
+        category: "心理学类",
+        discipline: "理学",
+        matchTokens: ["心理学", "心理学类", "应用心理", "0711", "0402", "0454", "理学"]
+      },
+      {
+        name: "新闻学",
+        code: "050301",
+        category: "新闻传播学类",
+        discipline: "文学",
+        matchTokens: ["新闻学", "新闻传播学类", "新闻传播学", "B050301", "0503", "A0503", "文学"]
+      },
+      {
+        name: "电子信息工程",
+        code: "080701",
+        category: "电子信息类",
+        discipline: "工学",
+        matchTokens: ["电子信息工程", "电子信息类", "电子信息", "信息与通信工程", "0807", "0810", "0854", "工学"]
+      },
+      {
+        name: "水利水电工程",
+        code: "081101",
+        category: "水利类",
+        discipline: "工学",
+        matchTokens: ["水利水电工程", "水利类", "081504", "0815", "工学"]
+      },
+      {
+        name: "马克思主义理论",
+        code: "030501",
+        category: "马克思主义理论类",
+        discipline: "法学",
+        matchTokens: ["马克思主义理论", "马克思主义理论类", "0305", "A0305"]
+      },
+      {
+        name: "英语",
+        code: "050201",
+        category: "外国语言文学类",
+        discipline: "文学",
+        matchTokens: ["英语", "外国语言文学", "翻译", "文学"]
+      }
+    ];
+
+    let selectedMajorObj = null;
+
+    function openMajorDropdown() {
+      renderMajorDropdown(document.getElementById("f-major").value.trim());
+    }
+
+    function onMajorInput() {
+      const val = document.getElementById("f-major").value.trim();
+      selectedMajorObj = MAJOR_CATALOG.find(m => m.name === val) || null;
+      updateMajorHint();
+      renderMajorDropdown(val);
+      runFilter();
+    }
+
+    function renderMajorDropdown(keyword) {
+      const box = document.getElementById("major-dropdown");
+      if (!box) return;
+      const kw = (keyword || "").toLowerCase();
+      const matched = kw
+        ? MAJOR_CATALOG.filter(m =>
+            m.name.toLowerCase().includes(kw) ||
+            m.category.toLowerCase().includes(kw) ||
+            m.discipline.toLowerCase().includes(kw) ||
+            m.code.toLowerCase().includes(kw)
+          )
+        : MAJOR_CATALOG.slice(0, 8);
+
+      if (!matched.length) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+
+      box.innerHTML = matched.map(m => `
+        <div class="major-option" onmousedown="event.preventDefault(); selectMajor('${m.name}')">
+          <span><strong>${m.name}</strong></span>
+          <span class="major-option-meta">${m.category} · ${m.discipline}</span>
+        </div>
+      `).join("");
+      box.classList.remove("hidden");
+    }
+
+    function selectMajor(name) {
+      const obj = MAJOR_CATALOG.find(m => m.name === name) || null;
+      selectedMajorObj = obj;
+      document.getElementById("f-major").value = obj ? obj.name : name;
+      document.getElementById("major-dropdown").classList.add("hidden");
+      updateMajorHint();
+      runFilter();
+    }
+
+    function clearSelectedMajor() {
+      selectedMajorObj = null;
+      document.getElementById("f-major").value = "";
+      document.getElementById("major-dropdown").classList.add("hidden");
+      updateMajorHint();
+      runFilter();
+    }
+
+    function updateMajorHint() {
+      const hint = document.getElementById("major-hint");
+      if (!hint) return;
+      if (selectedMajorObj) {
+        const msg = selectedMajorObj.isUnlimitedPick
+          ? "自动匹配：仅显示专业不限岗位"
+          : `自动匹配：${selectedMajorObj.name} → ${selectedMajorObj.category} → ${selectedMajorObj.discipline}`;
+        hint.innerHTML = `
+          <span>${msg}</span>
+          <button type="button" class="link-btn" onclick="clearSelectedMajor()">清除</button>
+        `;
+        hint.classList.remove("hidden");
+        return;
+      }
+      hint.innerHTML = "";
+      hint.classList.add("hidden");
+    }
+
+    document.addEventListener("click", e => {
+      const wrap = document.querySelector(".major-wrap");
+      const dd = document.getElementById("major-dropdown");
+      if (dd && wrap && !wrap.contains(e.target)) {
+        dd.classList.add("hidden");
+      }
+      if (!e.target.closest(".ms-wrap")) {
+        closeAllMultiMenus();
+      }
+    });
+
+    function inferDegreeReq(job) {
+      if (job.eduLevel && job.eduLevel.includes("大专")) return "无要求";
+      const note = String(job.note || "");
+      if (note.includes("相应学位") || note.includes("学位证")) return "对应学位";
+      if (job.eduLevel && job.eduLevel.length === 1 && job.eduLevel[0] === "硕士") return "硕士及以上";
+      return "学士及以上";
+    }
+
+    function getEduTier(job) {
+      const eduText = String(job.education || "");
+      const levels = job.eduLevel || [];
+      if (eduText.includes("本科或硕士")) return "本科或硕士";
+      if (eduText.includes("仅限本科")) return "仅限本科";
+      if (eduText.includes("仅限硕士")) return "仅限硕士";
+      if (levels.includes("大专")) return "大专及以上";
+      if (levels.includes("本科")) return "本科及以上";
+      return "硕士及以上";
+    }
+
+    function getDegreeLabel(job) {
+      const eduText = String(job.education || "");
+      if (job.eduLevel && job.eduLevel.includes("大专")) return "无要求";
+      if (eduText.includes("本科或硕士")) return "学士或硕士";
+      if (job.eduLevel && job.eduLevel.length === 1 && job.eduLevel[0] === "硕士") return "硕士及以上";
+      return "学士及以上";
+    }
+
+    function getIdentityLabel(job) {
+      const note = String(job.note || "");
+      if (note.includes("服务基层项目人员")) return "服务基层项目人员";
+      if (!job.freshOnly) return "不限";
+      if (note.includes("限2026届") || note.includes("面向2026年普通高校应届毕业生")) return "当年应届生";
+      return "应届生（含择业期）";
+    }
+
+    function getPoliticalLabel(job) {
+      return job.political === "中共党员" ? "中共党员（含预备）" : "不限";
+    }
+
+    function getWorkYearsLabel(job) {
+      return job.workYears === "无限制" ? "无限制" : "2年及以上";
+    }
+
+    function isMajorUnlimitedForEdu(job, eduSelected) {
+      const raw = String(job.major || "").trim();
+      if (/^(不限|不限专业|专业不限|无限制)$/.test(raw)) return true;
+      const hasMaster = eduSelected && (
+        eduSelected.includes("硕士及以上") ||
+        eduSelected.includes("仅限硕士") ||
+        eduSelected.includes("本科或硕士")
+      );
+      if (hasMaster && /研究生[：:]\s*不限/.test(raw)) return true;
+      return false;
+    }
+
+    function runFilter() {
+      const eduState = getMultiState("ms-education");
+      const degState = getMultiState("ms-degree");
       const province = document.getElementById("f-province").value;
       const city = document.getElementById("f-city").value;
-      const education = document.getElementById("f-education").value;
+      const genderState = getMultiState("ms-gender");
       const majorKw = document.getElementById("f-major").value.trim().toLowerCase();
-      const political = document.getElementById("f-political").value;
-      const fresh = document.getElementById("f-fresh").value;
-      const workYears = document.getElementById("f-workYears").value;
-      const gender = document.getElementById("f-gender").value;
+      const includeUnlimitedMajor = document.getElementById("f-major-include-unlimited").checked;
+      const identityState = getMultiState("ms-identity");
+      const politicalState = getMultiState("ms-political");
+      const workYearsState = getMultiState("ms-workYears");
+      const examState = getMultiState("ms-examType");
 
       currentFiltered = MOCK_JOBS.filter(j => {
-        if (examType && j.examType !== examType) return false;
+        if (!examState.isAll && !examState.selected.includes(j.examType)) return false;
         if (province && j.province !== province) return false;
         if (city && normalizeCity(j) !== city) return false;
-        if (education && !j.eduLevel.includes(education)) return false;
-        if (majorKw) {
-          const m = (j.major || "").toLowerCase();
-          if (!m.includes(majorKw) && !m.includes("不限")) return false;
+        if (!eduState.isAll && !eduState.selected.includes(getEduTier(j))) return false;
+        if (!degState.isAll && !degState.selected.includes(getDegreeLabel(j))) return false;
+        if (!genderState.isAll && !genderState.selected.includes(j.gender)) return false;
+
+        const m = (j.major || "").toLowerCase();
+        const isUnlimitedMajor = isMajorUnlimitedForEdu(j, eduState.selected);
+        if (selectedMajorObj && selectedMajorObj.isUnlimitedPick) {
+          if (!isUnlimitedMajor) return false;
+        } else if (selectedMajorObj) {
+          const hitToken = selectedMajorObj.matchTokens.some(t => m.includes(t.toLowerCase()));
+          if (!hitToken && !(includeUnlimitedMajor && isUnlimitedMajor)) return false;
+        } else if (majorKw) {
+          if (!m.includes(majorKw) && !(includeUnlimitedMajor && isUnlimitedMajor)) return false;
+        } else if (!includeUnlimitedMajor && isUnlimitedMajor) {
+          return false;
         }
-        if (political === "群众可报" && j.political !== "不限") return false;
-        if (political === "中共党员" && j.political !== "中共党员") return false;
-        if (fresh === "仅限应届" && !j.freshOnly) return false;
-        if (fresh === "不限应届" && j.freshOnly) return false;
-        if (workYears && j.workYears !== workYears) return false;
-        if (gender && j.gender !== gender) return false;
+
+        if (!identityState.isAll && !identityState.selected.includes(getIdentityLabel(j))) return false;
+        if (!politicalState.isAll && !politicalState.selected.includes(getPoliticalLabel(j))) return false;
+        if (!workYearsState.isAll && !workYearsState.selected.includes(getWorkYearsLabel(j))) return false;
+
         return true;
       });
 
       currentPage = 1;
       document.getElementById("result-count").textContent = currentFiltered.length;
       renderTable();
-      if (showToastMsg) showToast(`筛选完成，共找到 ${currentFiltered.length} 个岗位`);
     }
 
     function resetFilters() {
-      ["f-examType", "f-province", "f-city", "f-education", "f-major", "f-political", "f-fresh", "f-workYears", "f-gender"]
-        .forEach(id => document.getElementById(id).value = "");
+      Object.keys(MULTI_FILTER_CONFIG).forEach(id => {
+        const wrap = document.getElementById(id);
+        if (wrap) {
+          wrap.querySelectorAll('input[type="checkbox"]').forEach(el => { el.checked = true; });
+          updateMultiTrigger(id);
+        }
+      });
+      closeAllMultiMenus();
+      ["f-province", "f-city", "f-major"].forEach(id => { document.getElementById(id).value = ""; });
+      document.getElementById("f-major-include-unlimited").checked = true;
+      selectedMajorObj = null;
+      document.getElementById("major-dropdown").classList.add("hidden");
+      updateMajorHint();
       updateCityOptions(false);
       runFilter();
       showToast("已重置筛选条件");
@@ -1644,7 +2236,8 @@
       toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
     }
 
-    renderTable();
+    initMultiSelects();
+    runFilter();
   </script>
 </body>
 </html>
