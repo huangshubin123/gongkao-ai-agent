@@ -441,6 +441,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      white-space: nowrap;
       transition: all 0.15s;
     }
     .btn-primary { background: var(--primary); color: #fff; }
@@ -482,7 +483,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 13px;
-      min-width: 900px;
+      min-width: 1020px;
     }
     thead th {
       background: #f7f8fa;
@@ -492,6 +493,25 @@
       padding: 10px 12px;
       border-bottom: 1px solid var(--border-light);
       white-space: nowrap;
+    }
+    thead th.th-sort {
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.15s, background 0.15s;
+    }
+    thead th.th-sort:hover {
+      color: var(--primary);
+      background: #eef3ff;
+    }
+    .sort-icon {
+      display: inline-block;
+      margin-left: 3px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    thead th.th-sort.is-sorted .sort-icon {
+      color: var(--primary);
+      font-weight: 700;
     }
     tbody td {
       padding: 11px 12px;
@@ -542,6 +562,16 @@
     .org-name { font-weight: 600; color: var(--text-main); }
     .pos-name { color: var(--text-secondary); font-size: 12.5px; margin-top: 2px; }
     .sub-text { color: var(--text-muted); font-size: 12px; margin-top: 2px; }
+    .cond-line { font-size: 12.5px; line-height: 1.6; white-space: nowrap; }
+    .cond-label { color: var(--text-muted); }
+    .cond-val-muted { color: var(--text-muted); }
+    .cond-val-strong {
+      color: var(--text-main);
+      font-weight: 600;
+      background: #eef3ff;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
 
     .risk-tags { display: flex; flex-wrap: wrap; gap: 5px; }
     .tag-danger {
@@ -720,7 +750,7 @@
     }
     .drawer-mask.open { display: flex; }
     .drawer {
-      width: 460px; max-width: 92vw; background: #fff; height: 100%;
+      width: 540px; max-width: 94vw; background: #fff; height: 100%;
       padding: 22px 24px; overflow-y: auto; box-shadow: -8px 0 28px rgba(31, 35, 41, 0.12);
       display: flex; flex-direction: column; gap: 14px;
     }
@@ -728,9 +758,49 @@
       display: flex; justify-content: space-between; align-items: flex-start;
       padding-bottom: 14px; border-bottom: 1px solid var(--border-light);
     }
-    .detail-kv { display: grid; grid-template-columns: 98px 1fr; gap: 8px 12px; font-size: 13px; }
-    .detail-k { color: var(--text-muted); }
-    .detail-v { color: var(--text-main); word-break: break-all; }
+    .dict-section { margin-bottom: 14px; }
+    .dict-section:last-child { margin-bottom: 0; }
+    .dict-section-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      padding-left: 8px;
+      border-left: 3px solid var(--primary);
+      margin-bottom: 8px;
+    }
+    .dict-table {
+      width: 100%;
+      min-width: 0;
+      border-collapse: collapse;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      overflow: hidden;
+      table-layout: fixed;
+      font-size: 13px;
+    }
+    .dict-table tr { cursor: default; }
+    .dict-table tr:hover { background: transparent; }
+    .dict-table td {
+      padding: 8px 11px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: top;
+    }
+    .dict-table tr:last-child td { border-bottom: none; }
+    .dict-k {
+      width: 118px;
+      background: #f7f8fa;
+      color: var(--text-secondary);
+      font-weight: 500;
+      border-right: 1px solid var(--border-light);
+      word-break: break-word;
+    }
+    .dict-v {
+      background: #fff;
+      color: var(--text-main);
+      word-break: break-word;
+      white-space: pre-wrap;
+      line-height: 1.55;
+    }
 
     .modal-mask {
       position: fixed; inset: 0; background: rgba(31, 35, 41, 0.4);
@@ -902,6 +972,10 @@
                 <label>基层工作年限</label>
                 <div class="ms-wrap" id="ms-workYears"></div>
               </div>
+              <div class="field">
+                <label>证书</label>
+                <div class="ms-wrap" id="ms-certs"></div>
+              </div>
             </div>
 
             <div class="filter-actions">
@@ -933,13 +1007,15 @@
                     <th style="width:42px; text-align:center;">
                       <input type="checkbox" id="check-all-page" title="全选/取消本页" onchange="toggleSelectAllPage(this.checked)" />
                     </th>
-                    <th style="width:110px;">考试 / 地区</th>
-                    <th style="width:230px;">招录机关与职位</th>
-                    <th style="width:62px;">人数</th>
-                    <th style="width:220px;">学历与专业</th>
-                    <th style="width:135px;">政治 / 应届 / 基层</th>
-                    <th style="width:200px;">注意事项</th>
-                    <th style="width:64px;">操作</th>
+                    <th style="width:138px;">地区 / 考试</th>
+                    <th style="min-width:220px;">招录机关与职位</th>
+                    <th style="width:72px;" class="th-sort" id="th-recruit-sort" onclick="toggleRecruitSort()" title="点击按招录人数排序">
+                      人数<span class="sort-icon" id="recruit-sort-icon">⇅</span>
+                    </th>
+                    <th style="width:235px;">学历 / 学位与专业</th>
+                    <th style="width:155px;">身份 / 性别</th>
+                    <th style="width:140px;">政治 / 基层</th>
+                    <th style="width:76px;">操作</th>
                   </tr>
                 </thead>
                 <tbody id="job-tbody"></tbody>
@@ -1062,13 +1138,9 @@
         </div>
         <button class="btn btn-default btn-sm" onclick="closeDrawer()">关闭</button>
       </div>
-      <div class="risk-tags" id="d-risks"></div>
-      <div class="detail-kv" id="d-kv"></div>
-      <div style="background:#f7f8fa; padding:12px; border-radius:8px; margin-top:4px;">
-        <div style="font-size:12px; font-weight:600; color:var(--text-secondary); margin-bottom:4px;">完整备注</div>
-        <div style="font-size:13px; color:var(--text-main);" id="d-note"></div>
-      </div>
-      <div style="margin-top:auto; padding-top:12px; border-top:1px solid var(--border-light); display:flex; justify-content:flex-end;">
+      <div id="d-dict-body"></div>
+      <div style="margin-top:auto; padding-top:12px; border-top:1px solid var(--border-light); display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <button class="btn btn-default" id="d-select-btn" onclick="toggleDrawerSelect()">☑ 勾选此岗位</button>
         <button class="btn btn-primary" id="d-copy-btn">📋 一键复制给学员</button>
       </div>
     </div>
@@ -1104,6 +1176,40 @@
     let currentPage = 1;
     const selectedJobIds = new Set();
     let batchSeq = 6;
+    let recruitSortOrder = "none";
+    let currentDrawerJobId = null;
+
+    function escapeHtml(val) {
+      return String(val == null ? "" : val)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderCondLine(label, displayVal, titleVal = "") {
+      const valText = String(displayVal || "不限");
+      const isUnlimited = valText === "不限" || valText === "无限制";
+      const titleAttr = titleVal ? ` title="${escapeHtml(titleVal)}"` : "";
+      return `<div class="cond-line"${titleAttr}><span class="cond-label">${escapeHtml(label)}：</span><span class="${isUnlimited ? "cond-val-muted" : "cond-val-strong"}">${escapeHtml(valText)}</span></div>`;
+    }
+
+    function updateRecruitSortUI() {
+      const th = document.getElementById("th-recruit-sort");
+      const icon = document.getElementById("recruit-sort-icon");
+      if (!th || !icon) return;
+      th.classList.toggle("is-sorted", recruitSortOrder !== "none");
+      icon.textContent = recruitSortOrder === "desc" ? "↓" : recruitSortOrder === "asc" ? "↑" : "⇅";
+    }
+
+    function toggleRecruitSort() {
+      if (recruitSortOrder === "none") recruitSortOrder = "desc";
+      else if (recruitSortOrder === "desc") recruitSortOrder = "asc";
+      else recruitSortOrder = "none";
+      updateRecruitSortUI();
+      runFilter();
+    }
 
     function switchModule(moduleId, el) {
       document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
@@ -1297,7 +1403,7 @@
     }
 
     function closeAllMultiMenus(exceptId = null) {
-      Object.keys(MULTI_FILTER_CONFIG).forEach(id => {
+      [...Object.keys(MULTI_FILTER_CONFIG), "ms-certs"].forEach(id => {
         if (id === exceptId) return;
         const wrap = document.getElementById(id);
         if (!wrap) return;
@@ -1306,6 +1412,159 @@
         if (menu) menu.classList.add("hidden");
         if (trigger) trigger.classList.remove("open");
       });
+    }
+
+    const CERT_RULES = [
+      { name: "法考 A 证", re: /法律职业资格[^。；;，,]{0,12}[AＡ]|A类[^。；;，,]{0,10}法律职业资格|法考[AＡ]/i },
+      { name: "法考 C 证", re: /法律职业资格[^。；;，,]{0,16}[CＣ]|[CＣ]类[^。；;，,]{0,10}法律职业资格|法考[CＣ]/i },
+      { name: "英语四级（CET-4）", re: /英语四级|CET-?4|CET4/i },
+      { name: "英语六级（CET-6）", re: /英语六级|CET-?6|CET6/i },
+      { name: "英语专四/专八/雅思托福", re: /(?:英语)?专[四八]|专业[四八]级|TEM-?[48]|雅思|托福|IELTS|TOEFL/i },
+      { name: "初级/中级会计职称", re: /(?:初级|中级|高级)[^。；;，,]{0,6}会计|会计(?:专业技术|职业|从业)资格|会计职称/i },
+      { name: "注册会计师（CPA）", re: /注册会计师|CPA/i },
+      { name: "审计/税务/经济师", re: /审计师|税务师|经济师|统计师|资产评估师|审计[^。；;，,]{0,4}资格/i },
+      { name: "执业医师/护士/药师", re: /执业医师|医师资格|执业助理医师|护士执业|执业药师|卫生专业技术/i },
+      { name: "海事船员适任证", re: /船员|适任证|引航员/i },
+      { name: "普通话证书", re: /普通话/i },
+      { name: "驾驶证", re: /驾驶证|驾照/i },
+      { name: "计算机等级/软考", re: /计算机[二三四234]级|计算机等级|计算机技术与软件|软考/i },
+      { name: "建造/消防/安全工程师", re: /建造师|注册建筑师|造价工程师|监理工程师|消防工程师|安全工程师/i },
+      { name: "二级及以上运动员证", re: /运动员[^。；;，,]{0,6}等级?证书/i },
+      { name: "无人机/特种设备证", re: /无人驾驶航空器[^。；;，,]{0,8}(?:执照|证)|无人机[^。；;，,]{0,8}(?:执照|证)|特种设备[^。；;，,]{0,8}(?:证|执照|资格)/i }
+    ];
+
+    let certSelectionMode = "all";
+    let selectedCertSet = new Set();
+    let currentCertOptions = [];
+
+    function getJobCerts(job) {
+      if (Array.isArray(job.certs)) return job.certs;
+      const text = String(job.note || "");
+      const found = [];
+      CERT_RULES.forEach(rule => {
+        if (rule.re.test(text) && !found.includes(rule.name)) {
+          found.push(rule.name);
+        }
+      });
+      if (!found.some(c => c.startsWith("法考")) && /法律职业资格|司法考试|法考/.test(text)) {
+        found.push("法考证书");
+      }
+      return found;
+    }
+
+    function initCertMultiSelect() {
+      const container = document.getElementById("ms-certs");
+      if (!container) return;
+      container.innerHTML = `
+        <button type="button" class="ms-trigger" onclick="toggleMultiMenu('ms-certs', event)">
+          <span class="ms-trigger-text">全部</span>
+          <span class="ms-arrow">▾</span>
+        </button>
+        <div class="ms-menu hidden" onclick="event.stopPropagation()">
+          <div class="ms-menu-head">
+            <div class="ms-menu-actions">
+              <button type="button" class="link-btn" onclick="selectAllCerts()">全选</button>
+              <button type="button" class="link-btn" onclick="clearCerts()">清空</button>
+            </div>
+          </div>
+          <div id="ms-certs-list"></div>
+        </div>
+      `;
+    }
+
+    function updateCertTrigger() {
+      const wrap = document.getElementById("ms-certs");
+      if (!wrap) return;
+      const trigger = wrap.querySelector(".ms-trigger");
+      const textEl = wrap.querySelector(".ms-trigger-text");
+      if (!trigger || !textEl) return;
+
+      if (certSelectionMode === "all") {
+        textEl.textContent = "全部";
+        trigger.classList.remove("has-value");
+        return;
+      }
+      const selected = Array.from(selectedCertSet);
+      if (selected.length === 0) {
+        textEl.textContent = "未选择";
+        trigger.classList.add("has-value");
+      } else if (selected.length <= 2) {
+        textEl.textContent = selected.join("、");
+        trigger.classList.add("has-value");
+      } else {
+        textEl.textContent = `已选 ${selected.length} 项`;
+        trigger.classList.add("has-value");
+      }
+    }
+
+    function refreshCertFacet(baseJobs) {
+      const countMap = new Map();
+      let noCertCount = 0;
+      baseJobs.forEach(j => {
+        const certs = getJobCerts(j);
+        if (!certs.length) {
+          noCertCount += 1;
+        } else {
+          certs.forEach(c => {
+            countMap.set(c, (countMap.get(c) || 0) + 1);
+          });
+        }
+      });
+
+      const certEntries = Array.from(countMap.entries())
+        .sort((a, b) => (b[1] !== a[1] ? b[1] - a[1] : a[0].localeCompare(b[0], "zh-CN")))
+        .map(([name, count]) => ({ name, count }));
+
+      currentCertOptions = noCertCount > 0
+        ? [{ name: "无证书要求", count: noCertCount }, ...certEntries]
+        : certEntries;
+
+      const listEl = document.getElementById("ms-certs-list");
+      if (listEl) {
+        if (!currentCertOptions.length) {
+          listEl.innerHTML = `<div style="padding:10px; font-size:12px; color:var(--text-muted); text-align:center;">当前条件下无可选证书</div>`;
+        } else {
+          listEl.innerHTML = currentCertOptions.map((opt, idx) => {
+            const checked = certSelectionMode === "all" || selectedCertSet.has(opt.name);
+            return `
+              <label class="ms-option">
+                <input type="checkbox" data-cert-idx="${idx}" ${checked ? "checked" : ""} onchange="onCertOptionChange(${idx}, this.checked)" />
+                <span>${escapeHtml(opt.name)} <span style="color:var(--text-muted); font-size:12px;">(${opt.count})</span></span>
+              </label>
+            `;
+          }).join("");
+        }
+      }
+      updateCertTrigger();
+    }
+
+    function selectAllCerts() {
+      certSelectionMode = "all";
+      selectedCertSet.clear();
+      runFilter();
+    }
+
+    function clearCerts() {
+      certSelectionMode = "custom";
+      selectedCertSet.clear();
+      runFilter();
+    }
+
+    function onCertOptionChange(idx, checked) {
+      const opt = currentCertOptions[idx];
+      if (!opt) return;
+      if (certSelectionMode === "all") {
+        selectedCertSet = new Set(currentCertOptions.map(o => o.name));
+        certSelectionMode = "custom";
+      }
+      if (checked) selectedCertSet.add(opt.name);
+      else selectedCertSet.delete(opt.name);
+
+      if (currentCertOptions.length > 0 && currentCertOptions.every(o => selectedCertSet.has(o.name))) {
+        certSelectionMode = "all";
+        selectedCertSet.clear();
+      }
+      runFilter();
     }
 
     function getMultiState(id) {
@@ -1637,7 +1896,7 @@
       const workYearsState = getMultiState("ms-workYears");
       const examState = getMultiState("ms-examType");
 
-      currentFiltered = MOCK_JOBS.filter(j => {
+      const baseFiltered = MOCK_JOBS.filter(j => {
         if (!examState.isAll && !examState.selected.includes(j.examType)) return false;
         if (province && j.province !== province) return false;
         if (city && normalizeCity(j) !== city) return false;
@@ -1665,6 +1924,22 @@
         return true;
       });
 
+      refreshCertFacet(baseFiltered);
+
+      currentFiltered = baseFiltered.filter(j => {
+        if (certSelectionMode === "all") return true;
+        if (selectedCertSet.size === 0) return false;
+        const certs = getJobCerts(j);
+        if (!certs.length) return selectedCertSet.has("无证书要求");
+        return certs.every(c => selectedCertSet.has(c));
+      });
+
+      if (recruitSortOrder === "desc") {
+        currentFiltered.sort((a, b) => (b.recruitCount || 0) - (a.recruitCount || 0));
+      } else if (recruitSortOrder === "asc") {
+        currentFiltered.sort((a, b) => (a.recruitCount || 0) - (b.recruitCount || 0));
+      }
+
       currentPage = 1;
       document.getElementById("result-count").textContent = currentFiltered.length;
       renderTable();
@@ -1678,10 +1953,14 @@
           updateMultiTrigger(id);
         }
       });
+      certSelectionMode = "all";
+      selectedCertSet.clear();
       closeAllMultiMenus();
       ["f-province", "f-city", "f-major"].forEach(id => { document.getElementById(id).value = ""; });
       document.getElementById("f-major-include-unlimited").checked = true;
       selectedMajorObj = null;
+      recruitSortOrder = "none";
+      updateRecruitSortUI();
       document.getElementById("major-dropdown").classList.add("hidden");
       updateMajorHint();
       updateCityOptions(false);
@@ -1699,6 +1978,7 @@
       if (checked) selectedJobIds.add(jobId);
       else selectedJobIds.delete(jobId);
       renderTable();
+      syncDrawerSelectBtn();
     }
 
     function toggleSelectAllPage(checked) {
@@ -1708,11 +1988,13 @@
         else selectedJobIds.delete(j.id);
       });
       renderTable();
+      syncDrawerSelectBtn();
     }
 
     function clearSelection() {
       selectedJobIds.clear();
       renderTable();
+      syncDrawerSelectBtn();
       showToast("已清空已选岗位");
     }
 
@@ -1763,32 +2045,48 @@
       const slice = currentFiltered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
       tbody.innerHTML = slice.map(j => {
         const isSelected = selectedJobIds.has(j.id);
+        const normCity = normalizeCity(j);
+        const areaText = normCity && !normCity.includes(j.province)
+          ? `${j.province} · ${normCity}`
+          : (normCity === "全省/未细化" ? `${j.province} · ${normCity}` : j.province);
+        const degreeLabel = getDegreeLabel(j);
+        const degreeText = degreeLabel === "无要求" ? "学位无要求" : degreeLabel;
+        const eduText = `${j.education} · ${degreeText}`;
+        const majorRaw = String(j.major || "").trim();
+        const majorShort = majorRaw.length > 36 ? majorRaw.slice(0, 36) + "…" : majorRaw;
+        const identityText = getIdentityLabel(j);
+        const genderText = j.gender || "不限";
+        const politicalFull = getPoliticalLabel(j);
+        const politicalDisplay = politicalFull === "中共党员（含预备）" ? "中共党员" : politicalFull;
+        const workYearsText = getWorkYearsLabel(j);
+        const certs = getJobCerts(j);
+        const certHtml = certs.length ? renderCondLine("证书", certs.join("、")) : "";
         return `
         <tr class="${isSelected ? "row-selected" : ""}" onclick="openDrawer('${j.id}')">
           <td class="check-cell" onclick="event.stopPropagation()">
             <input type="checkbox" class="row-checkbox" ${isSelected ? "checked" : ""} onchange="toggleSelectJob('${j.id}', this.checked)" />
           </td>
           <td>
-            <div style="font-weight:600;">${j.province}</div>
-            <div class="sub-text">${j.examType} · ${j.city}</div>
+            <div style="font-weight:600;">${escapeHtml(areaText)}</div>
+            <div class="sub-text">${escapeHtml(j.examType)}</div>
           </td>
           <td>
-            <div class="org-name">${j.org}</div>
-            <div class="pos-name">${j.position}</div>
+            <div class="org-name">${escapeHtml(j.org)}</div>
+            <div class="pos-name">${escapeHtml(j.position)}</div>
           </td>
           <td><strong style="color:var(--primary);">${j.recruitCount}</strong> 人</td>
           <td>
-            <div style="font-weight:500;">${j.education}</div>
-            <div class="sub-text" title="${j.major}">${j.major.length > 36 ? j.major.slice(0, 36) + "…" : j.major}</div>
+            <div style="font-weight:500;">${escapeHtml(eduText)}</div>
+            <div class="sub-text" title="${escapeHtml(majorRaw)}">${escapeHtml(majorShort)}</div>
           </td>
           <td>
-            <div>${j.political === "中共党员" ? "中共党员" : "政治面貌不限"}</div>
-            <div class="sub-text">${j.freshOnly ? "仅限应届" : "不限应届"} · 基层:${j.workYears}</div>
+            ${renderCondLine("身份", identityText)}
+            ${renderCondLine("性别", genderText)}
           </td>
           <td>
-            <div class="risk-tags">
-              ${j.risks.length ? j.risks.map(r => `<span class="tag-${r.level}">${r.text}</span>`).join("") : '<span class="tag-neutral">无明显限制</span>'}
-            </div>
+            ${renderCondLine("政治", politicalDisplay, politicalFull)}
+            ${renderCondLine("基层", workYearsText)}
+            ${certHtml}
           </td>
           <td>
             <button class="btn btn-default btn-sm" onclick="event.stopPropagation(); openDrawer('${j.id}')">详情</button>
@@ -1947,11 +2245,21 @@
         showToast("当前没有可导出的岗位");
         return;
       }
-      const headers = ["职位代码", "考试类型", "省份", "地区", "招录机关", "职位名称", "招录人数", "学历", "专业要求", "政治面貌", "基层年限", "完整备注"];
-      const rows = targetJobs.map(j => [
-        j.code, j.examType, j.province, j.city, j.org, j.position,
-        j.recruitCount, j.education, j.major, j.political, j.workYears, j.note
-      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+      const headers = [
+        "职位代码", "考试类型", "省份", "工作地点", "招录机关", "职位名称",
+        "招录人数", "考试类别", "面试比例", "学历", "学位", "专业要求",
+        "政治面貌", "报考身份", "基层年限", "性别", "证书要求", "职位简介", "咨询电话", "完整备注"
+      ];
+      const rows = targetJobs.map(j => {
+        const certs = getJobCerts(j);
+        return [
+          j.code, j.examType, j.province, j.city, j.org, j.position,
+          j.recruitCount, (j.extra && j.extra.examCategory) || "", (j.extra && j.extra.interviewRatio) || "",
+          j.education, getDegreeLabel(j), j.major, getPoliticalLabel(j), getIdentityLabel(j),
+          j.workYears, j.gender, certs.length ? certs.join("、") : "无要求",
+          (j.extra && j.extra.intro) || "", (j.extra && j.extra.phone) || "", j.note
+        ].map(v => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`).join(",");
+      });
       const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
@@ -1967,35 +2275,105 @@
         : `已导出全部 ${targetJobs.length} 条筛选结果`);
     }
 
+    function renderDictSection(title, rows) {
+      const body = rows.map(([k, v]) => {
+        const displayVal = v == null || String(v).trim() === "" ? "-" : String(v);
+        return `
+          <tr>
+            <td class="dict-k">${escapeHtml(k)}</td>
+            <td class="dict-v">${escapeHtml(displayVal)}</td>
+          </tr>
+        `;
+      }).join("");
+      return `
+        <div class="dict-section">
+          <div class="dict-section-title">${escapeHtml(title)}</div>
+          <table class="dict-table">
+            <tbody>${body}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function syncDrawerSelectBtn() {
+      const btn = document.getElementById("d-select-btn");
+      if (!btn || !currentDrawerJobId) return;
+      const isSelected = selectedJobIds.has(currentDrawerJobId);
+      btn.textContent = isSelected ? "✓ 已勾选（点击取消）" : "☑ 勾选此岗位";
+      btn.classList.toggle("btn-export-selected", isSelected);
+    }
+
+    function toggleDrawerSelect() {
+      if (!currentDrawerJobId) return;
+      const isSelected = selectedJobIds.has(currentDrawerJobId);
+      toggleSelectJob(currentDrawerJobId, !isSelected);
+      showToast(!isSelected ? "已勾选该岗位" : "已取消勾选该岗位");
+    }
+
     function openDrawer(jobId) {
       const j = MOCK_JOBS.find(x => x.id === jobId);
       if (!j) return;
+      currentDrawerJobId = jobId;
       document.getElementById("d-code").textContent = `${j.examType} · 职位代码 ${j.code || "无"}`;
       document.getElementById("d-title").textContent = j.position;
       document.getElementById("d-org").textContent = `${j.org}（${j.province} · ${j.city}）`;
-      document.getElementById("d-risks").innerHTML = j.risks.length
-        ? j.risks.map(r => `<span class="tag-${r.level}">${r.text}</span>`).join("")
-        : '<span class="tag-neutral">无明显限制</span>';
-      document.getElementById("d-kv").innerHTML = `
-        <div class="detail-k">招录人数</div><div class="detail-v"><strong>${j.recruitCount}</strong> 人</div>
-        <div class="detail-k">学历要求</div><div class="detail-v">${j.education}</div>
-        <div class="detail-k">专业要求</div><div class="detail-v">${j.major}</div>
-        <div class="detail-k">政治面貌</div><div class="detail-v">${j.political}</div>
-        <div class="detail-k">应届生要求</div><div class="detail-v">${j.freshOnly ? "仅限应届生" : "不限应届"}</div>
-        <div class="detail-k">基层工作年限</div><div class="detail-v">${j.workYears}</div>
-        <div class="detail-k">性别要求</div><div class="detail-v">${j.gender}</div>
-        <div class="detail-k">考试类别</div><div class="detail-v">${j.extra.examCategory || "-"}</div>
-        <div class="detail-k">面试比例</div><div class="detail-v">${j.extra.interviewRatio || "-"}</div>
-        <div class="detail-k">职位简介</div><div class="detail-v">${j.extra.intro || "-"}</div>
-        <div class="detail-k">咨询电话</div><div class="detail-v">${j.extra.phone || "-"}</div>
-      `;
-      document.getElementById("d-note").textContent = j.note;
+
+      const extra = j.extra || {};
+      const knownExtraKeys = new Set(["examCategory", "interviewRatio", "intro", "phone"]);
+      const basicRows = [
+        ["考试类型", j.examType],
+        ["工作省份", j.province],
+        ["工作地点", j.city],
+        ["招录机关", j.org],
+        ["职位名称", j.position],
+        ["职位代码", j.code],
+        ["招录人数", `${j.recruitCount} 人`],
+        ["考试类别", extra.examCategory],
+        ["面试比例", extra.interviewRatio],
+        ["职位简介", extra.intro]
+      ];
+      const certs = getJobCerts(j);
+      const condRows = [
+        ["学历要求", j.education],
+        ["学位要求", getDegreeLabel(j)],
+        ["专业要求", j.major],
+        ["政治面貌", getPoliticalLabel(j)],
+        ["报考身份", getIdentityLabel(j)],
+        ["基层工作年限", j.workYears],
+        ["性别要求", j.gender],
+        ["证书要求", certs.length ? certs.join("、") : "无要求"]
+      ];
+      const otherRows = [
+        ["咨询电话", extra.phone]
+      ];
+      Object.entries(extra).forEach(([k, v]) => {
+        if (!knownExtraKeys.has(k) && v != null && String(v).trim() !== "") {
+          otherRows.push([k, v]);
+        }
+      });
+      if (j.rawFields && typeof j.rawFields === "object") {
+        Object.entries(j.rawFields).forEach(([k, v]) => {
+          if (v != null && String(v).trim() !== "") {
+            otherRows.push([k, v]);
+          }
+        });
+      }
+      otherRows.push(["完整备注", j.note]);
+
+      document.getElementById("d-dict-body").innerHTML = [
+        renderDictSection("基础与招录信息", basicRows),
+        renderDictSection("报考条件要求", condRows),
+        renderDictSection("原表其他字段", otherRows)
+      ].join("");
+
+      syncDrawerSelectBtn();
       const copyBtn = document.getElementById("d-copy-btn");
       copyBtn.onclick = () => copyAdvice(j.id, null, copyBtn);
       document.getElementById("drawer-mask").classList.add("open");
     }
 
     function closeDrawer() {
+      currentDrawerJobId = null;
       document.getElementById("drawer-mask").classList.remove("open");
     }
 
@@ -2237,6 +2615,7 @@
     }
 
     initMultiSelects();
+    initCertMultiSelect();
     runFilter();
   </script>
 </body>
