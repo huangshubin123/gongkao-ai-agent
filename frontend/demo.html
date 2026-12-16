@@ -345,6 +345,11 @@
       border-color: var(--primary);
       box-shadow: 0 0 0 2px rgba(51, 112, 255, 0.14);
     }
+    .ms-trigger:disabled {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
     .ms-trigger-text {
       overflow: hidden;
       text-overflow: ellipsis;
@@ -632,32 +637,12 @@
       border: 1px solid #d6e4ff;
       background: linear-gradient(180deg, #f8faff 0%, #ffffff 42%);
     }
-    .ai-input-row {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .ai-input-row input {
-      flex: 1;
-      min-width: 240px;
-      height: 38px;
-      padding: 0 12px;
-      border: 1px solid #c2d6ff;
-      border-radius: var(--radius-ctrl);
-      font-size: 13.5px;
-      outline: none;
-    }
-    .ai-input-row input:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(51, 112, 255, 0.14);
-    }
 
     .ai-cards {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
-      margin-top: 16px;
+      margin-top: 12px;
     }
     @media (max-width: 1050px) { .ai-cards { grid-template-columns: 1fr; } }
 
@@ -672,6 +657,12 @@
       box-shadow: var(--shadow-sm);
     }
     .ai-card:hover { border-color: #b7cdff; box-shadow: var(--shadow-md); }
+    .ai-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
     .rank-badge {
       display: inline-block;
       font-size: 12px;
@@ -682,9 +673,47 @@
     .rank-1 { background: #3370ff; color: #fff; }
     .rank-2 { background: #eef3ff; color: #3370ff; }
     .rank-3 { background: #f2f3f5; color: #4e5969; }
-    .ai-section-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 3px; }
-    .ai-reason { font-size: 13px; color: var(--text-main); background: #f7f9fc; padding: 9px 10px; border-radius: 6px; }
-    .ai-risk { font-size: 12.5px; color: var(--danger-text); background: var(--danger-bg); padding: 8px 10px; border-radius: 6px; border: 1px solid var(--danger-border); }
+    .ai-reasons-box {
+      background: #f7f9fc;
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ai-reason-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .ai-reason-item {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      padding-left: 12px;
+      position: relative;
+    }
+    .ai-reason-item::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .ai-reason-item strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+    .ai-risk-note {
+      font-size: 12px;
+      color: var(--warn-text);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      line-height: 1.45;
+    }
     .ai-card-footer { margin-top: auto; padding-top: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
     .upload-zone {
@@ -915,24 +944,8 @@
               <div class="field">
                 <label>意向地区（省 / 市）</label>
                 <div class="field-pair">
-                  <select id="f-province" onchange="onProvinceChange()">
-                    <option value="">全部省份</option>
-                    <option value="内蒙古">内蒙古</option>
-                    <option value="北京">北京</option>
-                    <option value="四川">四川</option>
-                    <option value="山东">山东</option>
-                    <option value="广东">广东</option>
-                    <option value="新疆">新疆</option>
-                    <option value="江苏">江苏</option>
-                    <option value="河北">河北</option>
-                    <option value="湖北">湖北</option>
-                    <option value="湖南">湖南</option>
-                    <option value="甘肃">甘肃</option>
-                    <option value="重庆">重庆</option>
-                  </select>
-                  <select id="f-city" onchange="runFilter()" disabled>
-                    <option value="">请先选省份</option>
-                  </select>
+                  <div class="ms-wrap" id="ms-province"></div>
+                  <div class="ms-wrap" id="ms-city"></div>
                 </div>
               </div>
               <div class="field">
@@ -1030,25 +1043,16 @@
           </div>
 
           <div class="card ai-box" id="ai-section">
-            <div class="card-header" style="margin-bottom:10px;">
-              <div class="card-title">✨ AI 推荐岗位</div>
+            <div class="card-header" style="margin-bottom:12px;">
+              <div class="card-title">✨ AI 推荐岗位（按好上岸优先）</div>
+              <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                <button class="btn btn-ai" onclick="runAIRecommend()">✨ 生成 Top 3 推荐</button>
+              </div>
             </div>
 
-            <div class="ai-input-row">
-              <input
-                id="ai-pref"
-                type="text"
-                value="女生，倾向大城市，尽量避开频繁出差和夜班，招录人数多、稳妥上岸优先"
-                placeholder="填写学员偏好（如：意向城市、能否接受出差/夜班、优先稳妥还是冲刺）"
-              />
-              <button class="btn btn-ai" style="height:38px; padding:0 18px;" onclick="runAIRecommend()">
-                ✨ 生成 Top 3 推荐
-              </button>
-            </div>
-
-            <div id="ai-result-area" style="margin-top:14px;">
-              <div style="font-size:13px; color:var(--text-muted); padding:8px 2px;">
-                填写学员偏好后，点击右侧按钮即可从上方符合条件的岗位中精选 Top 3 推荐方案。
+            <div id="ai-result-area" style="margin-top:8px;">
+              <div style="font-size:13px; color:var(--text-muted); padding:6px 2px;">
+                点击右上角按钮，从上方筛选结果中按“好上岸”标准挑出 Top 3，并列出具体支撑理由。
               </div>
             </div>
           </div>
@@ -1251,51 +1255,177 @@
       return raw + "市";
     }
 
+    let citySelectionMode = "all";
+    let selectedCitySet = new Set();
+    let currentCityOptions = [];
+
+    function initCityMultiSelect() {
+      const container = document.getElementById("ms-city");
+      if (!container) return;
+      container.innerHTML = `
+        <button type="button" class="ms-trigger" onclick="toggleMultiMenu('ms-city', event)" disabled>
+          <span class="ms-trigger-text">请先选省份</span>
+          <span class="ms-arrow">▾</span>
+        </button>
+        <div class="ms-menu hidden" onclick="event.stopPropagation()">
+          <div class="ms-menu-head">
+            <div class="ms-menu-actions">
+              <button type="button" class="link-btn" onclick="selectAllCities()">全选</button>
+              <button type="button" class="link-btn" onclick="clearCities()">清空</button>
+            </div>
+          </div>
+          <div id="ms-city-list"></div>
+        </div>
+      `;
+    }
+
+    function updateCityTrigger(disabledMsg = "") {
+      const wrap = document.getElementById("ms-city");
+      if (!wrap) return;
+      const trigger = wrap.querySelector(".ms-trigger");
+      const textEl = wrap.querySelector(".ms-trigger-text");
+      if (!trigger || !textEl) return;
+
+      if (disabledMsg) {
+        trigger.disabled = true;
+        trigger.classList.remove("has-value", "open");
+        textEl.textContent = disabledMsg;
+        const menu = wrap.querySelector(".ms-menu");
+        if (menu) menu.classList.add("hidden");
+        return;
+      }
+
+      trigger.disabled = false;
+      if (citySelectionMode === "all") {
+        textEl.textContent = "全部城市";
+        trigger.classList.remove("has-value");
+        return;
+      }
+
+      const selectedLabels = currentCityOptions
+        .filter(opt => selectedCitySet.has(opt.key))
+        .map(opt => opt.shortLabel);
+      if (selectedLabels.length === 0) {
+        textEl.textContent = "未选择";
+        trigger.classList.add("has-value");
+      } else if (selectedLabels.length <= 2) {
+        textEl.textContent = selectedLabels.join("、");
+        trigger.classList.add("has-value");
+      } else {
+        textEl.textContent = `已选 ${selectedLabels.length} 项`;
+        trigger.classList.add("has-value");
+      }
+    }
+
     function updateCityOptions(keepCurrent = false) {
       const examState = getMultiState("ms-examType");
-      const province = document.getElementById("f-province").value;
-      const citySelect = document.getElementById("f-city");
-      const prevCity = keepCurrent ? citySelect.value : "";
+      const provState = getMultiState("ms-province");
 
-      if (!province) {
-        citySelect.innerHTML = '<option value="">请先选省份</option>';
-        citySelect.value = "";
-        citySelect.disabled = true;
+      if (provState.isAll || provState.isNone) {
+        citySelectionMode = "all";
+        selectedCitySet.clear();
+        currentCityOptions = [];
+        const listEl = document.getElementById("ms-city-list");
+        if (listEl) listEl.innerHTML = "";
+        updateCityTrigger(provState.isNone ? "请先选省份" : "请先选省份");
         return;
       }
 
       const countMap = new Map();
       MOCK_JOBS.forEach(j => {
         if (!examState.isAll && !examState.selected.includes(j.examType)) return;
-        if (j.province !== province) return;
+        if (!provState.selected.includes(j.province)) return;
         const c = normalizeCity(j);
-        countMap.set(c, (countMap.get(c) || 0) + 1);
+        const key = `${j.province}|${c}`;
+        if (!countMap.has(key)) {
+          countMap.set(key, { key, province: j.province, city: c, count: 0 });
+        }
+        countMap.get(key).count += 1;
       });
 
-      const cities = Array.from(countMap.keys()).sort((a, b) => {
-        if (a === "全省/未细化") return 1;
-        if (b === "全省/未细化") return -1;
-        const diff = countMap.get(b) - countMap.get(a);
-        return diff !== 0 ? diff : a.localeCompare(b, "zh-CN");
-      });
+      const multiProv = provState.selected.length > 1;
+      currentCityOptions = Array.from(countMap.values())
+        .sort((a, b) => {
+          if (a.province !== b.province) return a.province.localeCompare(b.province, "zh-CN");
+          if (a.city === "全省/未细化") return 1;
+          if (b.city === "全省/未细化") return -1;
+          const diff = b.count - a.count;
+          return diff !== 0 ? diff : a.city.localeCompare(b.city, "zh-CN");
+        })
+        .map(item => ({
+          ...item,
+          shortLabel: multiProv ? `${item.province}·${item.city}` : item.city
+        }));
 
-      if (!cities.length) {
-        citySelect.innerHTML = '<option value="">该条件下无城市</option>';
-        citySelect.value = "";
-        citySelect.disabled = true;
+      if (!currentCityOptions.length) {
+        citySelectionMode = "all";
+        selectedCitySet.clear();
+        const listEl = document.getElementById("ms-city-list");
+        if (listEl) listEl.innerHTML = "";
+        updateCityTrigger("该条件下无城市");
         return;
       }
 
-      citySelect.innerHTML = [
-        '<option value="">全部城市</option>',
-        ...cities.map(c => `<option value="${c}">${c} (${countMap.get(c)})</option>`)
-      ].join("");
-      citySelect.disabled = false;
-      citySelect.value = keepCurrent && countMap.has(prevCity) ? prevCity : "";
+      if (keepCurrent && citySelectionMode === "custom") {
+        const validKeys = new Set(currentCityOptions.map(o => o.key));
+        selectedCitySet = new Set(Array.from(selectedCitySet).filter(k => validKeys.has(k)));
+        if (selectedCitySet.size === currentCityOptions.length) {
+          citySelectionMode = "all";
+          selectedCitySet.clear();
+        }
+      } else {
+        citySelectionMode = "all";
+        selectedCitySet.clear();
+      }
+
+      const listEl = document.getElementById("ms-city-list");
+      if (listEl) {
+        listEl.innerHTML = currentCityOptions.map((opt, idx) => {
+          const checked = citySelectionMode === "all" || selectedCitySet.has(opt.key);
+          return `
+            <label class="ms-option">
+              <input type="checkbox" data-city-idx="${idx}" ${checked ? "checked" : ""} onchange="onCityOptionChange(${idx}, this.checked)" />
+              <span>${escapeHtml(opt.shortLabel)} <span style="color:var(--text-muted); font-size:12px;">(${opt.count})</span></span>
+            </label>
+          `;
+        }).join("");
+      }
+      updateCityTrigger("");
     }
 
-    function onProvinceChange() {
-      updateCityOptions(false);
+    function selectAllCities() {
+      citySelectionMode = "all";
+      selectedCitySet.clear();
+      const listEl = document.getElementById("ms-city-list");
+      if (listEl) listEl.querySelectorAll('input[type="checkbox"]').forEach(el => { el.checked = true; });
+      updateCityTrigger("");
+      runFilter();
+    }
+
+    function clearCities() {
+      citySelectionMode = "custom";
+      selectedCitySet.clear();
+      const listEl = document.getElementById("ms-city-list");
+      if (listEl) listEl.querySelectorAll('input[type="checkbox"]').forEach(el => { el.checked = false; });
+      updateCityTrigger("");
+      runFilter();
+    }
+
+    function onCityOptionChange(idx, checked) {
+      const opt = currentCityOptions[idx];
+      if (!opt) return;
+      if (citySelectionMode === "all") {
+        selectedCitySet = new Set(currentCityOptions.map(o => o.key));
+        citySelectionMode = "custom";
+      }
+      if (checked) selectedCitySet.add(opt.key);
+      else selectedCitySet.delete(opt.key);
+
+      if (currentCityOptions.length > 0 && currentCityOptions.every(o => selectedCitySet.has(o.key))) {
+        citySelectionMode = "all";
+        selectedCitySet.clear();
+      }
+      updateCityTrigger("");
       runFilter();
     }
 
@@ -1355,6 +1485,10 @@
         placeholder: "全部",
         options: ["无限制", "1年及以上", "2年及以上", "3年及以上", "5年及以上"]
       },
+      "ms-province": {
+        placeholder: "全部省份",
+        options: ["内蒙古", "北京", "四川", "山东", "广东", "新疆", "江苏", "河北", "湖北", "湖南", "甘肃", "重庆"]
+      },
       "ms-examType": {
         placeholder: "全部",
         options: ["国考", "省考"]
@@ -1403,7 +1537,7 @@
     }
 
     function closeAllMultiMenus(exceptId = null) {
-      [...Object.keys(MULTI_FILTER_CONFIG), "ms-certs"].forEach(id => {
+      [...Object.keys(MULTI_FILTER_CONFIG), "ms-city", "ms-certs"].forEach(id => {
         if (id === exceptId) return;
         const wrap = document.getElementById(id);
         if (!wrap) return;
@@ -1606,7 +1740,7 @@
 
     function onMultiOptionChange(id) {
       updateMultiTrigger(id);
-      if (id === "ms-examType") updateCityOptions(true);
+      if (id === "ms-examType" || id === "ms-province") updateCityOptions(true);
       runFilter();
     }
 
@@ -1886,8 +2020,7 @@
     function runFilter() {
       const eduState = getMultiState("ms-education");
       const degState = getMultiState("ms-degree");
-      const province = document.getElementById("f-province").value;
-      const city = document.getElementById("f-city").value;
+      const provState = getMultiState("ms-province");
       const genderState = getMultiState("ms-gender");
       const majorKw = document.getElementById("f-major").value.trim().toLowerCase();
       const includeUnlimitedMajor = document.getElementById("f-major-include-unlimited").checked;
@@ -1898,8 +2031,11 @@
 
       const baseFiltered = MOCK_JOBS.filter(j => {
         if (!examState.isAll && !examState.selected.includes(j.examType)) return false;
-        if (province && j.province !== province) return false;
-        if (city && normalizeCity(j) !== city) return false;
+        if (!provState.isAll && !provState.selected.includes(j.province)) return false;
+        if (!provState.isAll && !provState.isNone && citySelectionMode === "custom") {
+          if (selectedCitySet.size === 0) return false;
+          if (!selectedCitySet.has(`${j.province}|${normalizeCity(j)}`)) return false;
+        }
         if (!eduState.isAll && !eduState.selected.includes(getEduTier(j))) return false;
         if (!degState.isAll && !degState.selected.includes(getDegreeLabel(j))) return false;
         if (!genderState.isAll && !genderState.selected.includes(j.gender)) return false;
@@ -1953,10 +2089,12 @@
           updateMultiTrigger(id);
         }
       });
+      citySelectionMode = "all";
+      selectedCitySet.clear();
       certSelectionMode = "all";
       selectedCertSet.clear();
       closeAllMultiMenus();
-      ["f-province", "f-city", "f-major"].forEach(id => { document.getElementById(id).value = ""; });
+      document.getElementById("f-major").value = "";
       document.getElementById("f-major-include-unlimited").checked = true;
       selectedMajorObj = null;
       recruitSortOrder = "none";
@@ -2097,6 +2235,95 @@
       syncSelectionUI();
     }
 
+    let lastAIRecommendations = new Map();
+
+    function evaluateEasyPass(job) {
+      const count = Number(job.recruitCount || 1);
+      const countScore = count >= 5 ? 36 : count >= 3 ? 28 : count === 2 ? 18 : 8;
+      const reasons = [];
+
+      if (count >= 3) {
+        reasons.push({
+          tag: "招录名额多",
+          text: `本岗招录 ${count} 人，进面名额是单人岗的 ${count} 倍，上岸容错率更高。`
+        });
+      } else if (count === 2) {
+        reasons.push({
+          tag: "招录人数适中",
+          text: "本岗招录 2 人，相比单人岗多一倍进面机会。"
+        });
+      }
+
+      let barrierCount = 0;
+      const barrierTags = [];
+      if (job.political === "中共党员") { barrierCount += 1; barrierTags.push("中共党员"); }
+      if (job.freshOnly) { barrierCount += 1; barrierTags.push("仅限应届生"); }
+      if (job.workYears && job.workYears !== "无限制") { barrierCount += 1; barrierTags.push(`${job.workYears}基层经历`); }
+      if (job.gender && job.gender !== "不限") { barrierCount += 1; barrierTags.push(job.gender); }
+      const certs = getJobCerts(job);
+      if (certs.length) { barrierCount += 1; barrierTags.push(certs[0]); }
+      if (job.eduLevel && job.eduLevel.length === 1 && job.eduLevel[0] === "硕士") {
+        barrierCount += 1;
+        barrierTags.push("限硕士");
+      }
+
+      if (barrierTags.length >= 2) {
+        reasons.push({
+          tag: "多重门槛分流",
+          text: `同时要求「${barrierTags.slice(0, 4).join(" + ")}」，能直接刷掉一大批竞争对手。`
+        });
+      } else if (barrierTags.length === 1) {
+        reasons.push({
+          tag: "硬门槛分流",
+          text: `要求「${barrierTags[0]}」，相比无门槛岗位竞争人群更窄。`
+        });
+      }
+
+      let majorScore = 0;
+      const majorRaw = String(job.major || "").trim();
+      if (majorRaw && !/^(不限|不限专业|专业不限|无限制)$/.test(majorRaw)) {
+        const majorItems = majorRaw.split(/[、,，；;]+/).map(s => s.trim()).filter(Boolean);
+        const hasBroadCategory = /(大类|门类)/.test(majorRaw);
+        if (majorItems.length > 0 && majorItems.length <= 3 && !hasBroadCategory) {
+          majorScore = 10;
+          reasons.push({
+            tag: "专业限制较窄",
+            text: "限定具体细分专业，符合条件的报考基数相对较小。"
+          });
+        } else {
+          majorScore = 4;
+        }
+      }
+
+      const noteAll = `${job.note || ""} ${(job.risks || []).map(r => r.text).join(" ")}`;
+      const hardHitRules = [
+        { re: /体测|体能/, label: "体能测评" },
+        { re: /服务期/, label: "最低服务期" },
+        { re: /出差|驻点/, label: "出差/驻点" },
+        { re: /强度大|夜班/, label: "工作强度大" },
+        { re: /基层|乡镇/, label: "基层一线" },
+        { re: /二次分配/, label: "服从二次分配" }
+      ];
+      const hardHits = hardHitRules.filter(r => r.re.test(noteAll)).map(r => r.label);
+      const extraBonus = hardHits.length ? 10 : 0;
+      if (hardHits.length) {
+        reasons.push({
+          tag: "特殊要求劝退",
+          text: `备注含「${hardHits.slice(0, 3).join(" / ")}」，部分考生会主动放弃，竞争压力相对偏小。`
+        });
+      }
+
+      if (!reasons.length) {
+        reasons.push({
+          tag: "基础竞争参考",
+          text: `招录 ${count} 人且报考硬门槛较少，当前候选池中综合竞争度相对靠前，建议结合自身分数权衡。`
+        });
+      }
+
+      const rankScore = countScore + Math.min(28, barrierCount * 9) + majorScore + extraBonus;
+      return { rankScore, reasons };
+    }
+
     function scrollToAIAndRun() {
       document.getElementById("ai-section").scrollIntoView({ behavior: "smooth", block: "center" });
       runAIRecommend();
@@ -2109,23 +2336,19 @@
         return;
       }
 
-      const pref = document.getElementById("ai-pref").value.trim();
-      area.innerHTML = `<div style="padding:18px; text-align:center; color:var(--primary); font-size:13.5px;">⏳ 正在结合学员偏好分析上方 ${currentFiltered.length} 个岗位…</div>`;
+      area.innerHTML = `<div style="padding:18px; text-align:center; color:var(--primary); font-size:13.5px;">⏳ 正在按“好上岸”标准分析上方 ${currentFiltered.length} 个符合条件的岗位…</div>`;
 
       setTimeout(() => {
-        const scored = currentFiltered.map(j => {
-          let score = j.recruitCount * 6;
-          const noteAll = j.note + j.risks.map(r => r.text).join(" ");
-          if (pref.includes("女") && j.gender === "限男性") score -= 60;
-          if (pref.includes("男") && j.gender === "限女性") score -= 60;
-          if (pref.includes("出差") && noteAll.includes("出差")) score -= 28;
-          if (pref.includes("夜班") && noteAll.includes("夜班")) score -= 28;
-          if (pref.includes("城市") && /北京|上海|广州|深圳|南京|济南|成都|杭州/.test(j.city)) score += 18;
-          if (pref.includes("稳妥") && j.recruitCount >= 3) score += 15;
-          return { job: j, score };
-        }).sort((a, b) => b.score - a.score);
+        const scored = currentFiltered
+          .map(j => ({ job: j, ...evaluateEasyPass(j) }))
+          .sort((a, b) => (b.rankScore !== a.rankScore ? b.rankScore - a.rankScore : (b.job.recruitCount || 0) - (a.job.recruitCount || 0)));
 
-        const top3 = scored.slice(0, 3).map(s => s.job);
+        lastAIRecommendations = new Map();
+        scored.forEach(item => {
+          lastAIRecommendations.set(item.job.id, item);
+        });
+
+        const top3 = scored.slice(0, 3);
         const rankLabels = [
           { cls: "rank-1", text: "推荐 Top 1 · 首选" },
           { cls: "rank-2", text: "推荐 Top 2 · 备选" },
@@ -2134,41 +2357,46 @@
 
         area.innerHTML = `
           <div class="ai-cards">
-            ${top3.map((j, idx) => `
+            ${top3.map((item, idx) => {
+              const j = item.job;
+              const riskNote = j.risks && j.risks.length
+                ? `<div class="ai-risk-note"><strong>报考留意：</strong>${escapeHtml(buildRiskWarn(j))}</div>`
+                : "";
+              return `
               <div class="ai-card">
-                <div><span class="rank-badge ${rankLabels[idx].cls}">${rankLabels[idx].text}</span></div>
-                <div>
-                  <div style="font-size:14.5px; font-weight:600; color:var(--text-main);">${j.org}</div>
-                  <div style="font-size:13px; color:var(--text-secondary); margin-top:2px;">${j.position}</div>
-                  <div class="sub-text">${j.examType} · ${j.province} ${j.city} · 招 <strong>${j.recruitCount}</strong> 人</div>
+                <div class="ai-card-top">
+                  <span class="rank-badge ${rankLabels[idx].cls}">${rankLabels[idx].text}</span>
                 </div>
                 <div>
-                  <div class="ai-section-label">推荐理由</div>
-                  <div class="ai-reason">${buildReason(j, pref)}</div>
+                  <div style="font-size:14.5px; font-weight:600; color:var(--text-main);">${escapeHtml(j.org)}</div>
+                  <div style="font-size:13px; color:var(--text-secondary); margin-top:2px;">${escapeHtml(j.position)}</div>
+                  <div class="sub-text">${escapeHtml(j.examType)} · ${escapeHtml(j.province)} ${escapeHtml(j.city)} · 招 <strong>${j.recruitCount}</strong> 人</div>
                 </div>
-                <div>
-                  <div class="ai-section-label">注意事项</div>
-                  <div class="ai-risk">${buildRiskWarn(j)}</div>
+                <div class="ai-reasons-box">
+                  <ul class="ai-reason-list">
+                    ${item.reasons.map(r => `<li class="ai-reason-item"><strong>${escapeHtml(r.tag)}：</strong>${escapeHtml(r.text)}</li>`).join("")}
+                  </ul>
                 </div>
+                ${riskNote}
                 <div class="ai-card-footer">
                   <button class="btn btn-default btn-sm" onclick="openDrawer('${j.id}')">查看详情</button>
                   <button class="btn btn-primary btn-sm" onclick="copyAdvice('${j.id}', ${idx + 1}, this)">📋 一键复制给学员</button>
                 </div>
               </div>
-            `).join("")}
+            `;
+            }).join("")}
           </div>
         `;
-      }, 500);
+      }, 350);
     }
 
-    function buildReason(j, pref) {
-      const parts = [];
-      if (j.recruitCount >= 3) parts.push(`招录 ${j.recruitCount} 人，进面机会相对更高`);
-      else parts.push(`工作地点在${j.city}，完全符合硬性报考条件`);
-      if (!j.note.includes("出差") && !j.note.includes("夜班")) parts.push("未标注频繁出差或夜班要求");
-      if (j.political === "不限" && j.workYears === "无限制") parts.push("政治面貌和基层年限均无限制");
-      if (pref) parts.push(`较符合“${pref.slice(0, 16)}${pref.length > 16 ? "…" : ""}”的需求`);
-      return parts.join("；") + "。";
+    function buildReason(j) {
+      const cached = lastAIRecommendations.get(j.id);
+      if (cached && cached.reasons && cached.reasons.length) {
+        return cached.reasons.map(r => `${r.tag}（${r.text.replace(/。$/, "")}）`).join("；") + "。";
+      }
+      const evaluated = evaluateEasyPass(j);
+      return evaluated.reasons.map(r => `${r.tag}（${r.text.replace(/。$/, "")}）`).join("；") + "。";
     }
 
     function buildRiskWarn(j) {
@@ -2207,13 +2435,13 @@
     function copyAdvice(jobId, rank, btnEl) {
       const j = MOCK_JOBS.find(x => x.id === jobId);
       if (!j) return;
-      const pref = document.getElementById("ai-pref").value.trim();
+      const labelReason = rank ? "好上岸理由" : "推荐理由";
       const text = [
         `【2026 选岗推荐${rank ? " Top " + rank : ""}】`,
         `招录机关：${j.org}`,
         `招考职位：${j.position}（${j.examType} · ${j.province} ${j.city}）`,
         `招录人数：${j.recruitCount} 人 | 学历要求：${j.education}`,
-        `推荐理由：${buildReason(j, pref)}`,
+        `${labelReason}：${buildReason(j)}`,
         `注意事项：${buildRiskWarn(j)}`,
         j.extra.phone ? `咨询电话：${j.extra.phone}` : ""
       ].filter(Boolean).join("\n");
@@ -2615,6 +2843,8 @@
     }
 
     initMultiSelects();
+    initCityMultiSelect();
+    updateCityOptions(false);
     initCertMultiSelect();
     runFilter();
   </script>
