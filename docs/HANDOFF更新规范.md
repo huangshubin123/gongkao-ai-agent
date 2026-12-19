@@ -97,3 +97,29 @@
 3. **未定稿规则处理**
    - 正例：`数据设计：初稿见 选岗数据库设计方案_v1.xlsx，待需求口径拍板后定稿建表（不在此提前锁死）`
    - 反例：在“已拍板结论（严禁推翻）”里直接写死“单写本科一律按仅限本科处理，清洗规则共 47 条必须照此写死”。
+
+---
+
+## 七、 云端双文档协同同步（Google Docs）
+
+- **核心原则（读写分离 / SSOT）**：本地 Git 仓库中的 `docs/HANDOFF.md` 永远是唯一权威原件，严禁从云端直接反向覆写。
+- **云端目录**：`Projects / gongkao-ai-agent`（Folder ID：`1-MILGL-NXbmZQkMX5CZAwaxVWFk__HFz`）
+
+### 1. `HANDOFF_项目现状快照`（单向推送：本地 → 云端）
+- **Doc ID**：`1UmmePbtmZ7TN6rvsQJUPM9Dcv5fglHjWcqtPLD-8cT4`
+- **URL**：https://docs.google.com/document/d/1UmmePbtmZ7TN6rvsQJUPM9Dcv5fglHjWcqtPLD-8cT4/edit
+- **用途**：供网页版 Gemini 读取项目最新现状（固定 ID 原地覆写，不产生重复副本）。
+- **更新口令与命令**：当用户说“把最新 HANDOFF 覆写到云盘快照”或完成本地 `docs/HANDOFF.md` 阶段更新并要求同步时，执行：
+  ```powershell
+  gdocs mutate import-md "f:\Workspace\Projects\gongkao-ai-agent\docs\HANDOFF.md" --update 1UmmePbtmZ7TN6rvsQJUPM9Dcv5fglHjWcqtPLD-8cT4
+  ```
+
+### 2. `考公项目_灵感草稿箱`（审核缓冲：云端 → 本地）
+- **Doc ID**：`1MsCTaYZLKhEi0qlRkI9Pheu-zH0voUiGuf6X6TqCYvc`
+- **URL**：https://docs.google.com/document/d/1MsCTaYZLKhEi0qlRkI9Pheu-zH0voUiGuf6X6TqCYvc/edit
+- **用途**：收集日常与网页版 Gemini 聊出的灵感、需求点子与复盘想法。
+- **读回口令与流程**：当用户说“读一下云盘灵感草稿箱”时，执行：
+  ```powershell
+  gdocs readonly read 1MsCTaYZLKhEi0qlRkI9Pheu-zH0voUiGuf6X6TqCYvc
+  ```
+  仅提取“一、待评审新灵感”区的条目与用户逐条评审；拍板通过的按本规范合入本地 `docs/HANDOFF.md` 后，将对应条目移至草稿箱的“二、已评审归档”区（保留原话、不擅自删除）。
